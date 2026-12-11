@@ -537,10 +537,7 @@ window.__ModuleLoader__.load({
           }
           return
         }
-        // Hover only previews while nothing is locked.
-        if (state.locked === null) {
-          patch({ hover: { x: point.x, y: point.y, color: pixelAt(image, point.x, point.y) } })
-        }
+        patch({ hover: { x: point.x, y: point.y, color: pixelAt(image, point.x, point.y) } })
       }
 
       const onDown = (event) => {
@@ -594,7 +591,8 @@ window.__ModuleLoader__.load({
 
       const onLeave = () => {
         if (dragRef.current !== null) return
-        if (state.locked === null) patch({ hover: null })
+        // Leaving the image drops the live preview, so a locked sample shows again.
+        patch({ hover: null })
       }
 
       React.useEffect(() => {
@@ -673,7 +671,7 @@ window.__ModuleLoader__.load({
     function Side({ state }) {
       const locked = state.locked
       const hovered = state.hover
-      const shown = locked !== null ? locked : hovered
+      const shown = hovered !== null ? hovered : locked
       const color = shown === null ? null : shown.color
       const [copied, setCopied] = React.useState(null)
 
@@ -695,17 +693,16 @@ window.__ModuleLoader__.load({
             hsl: hslText(color.r, color.g, color.b),
           }
 
-      const isRegion = locked !== null && locked.kind === 'region'
-      const position = locked !== null
-        ? { x: locked.x, y: locked.y }
-        : hovered === null ? null : { x: hovered.x, y: hovered.y }
-      const magnifyAt = locked !== null
-        ? isRegion
-          ? { x: locked.x + Math.floor(locked.width / 2), y: locked.y + Math.floor(locked.height / 2) }
-          : { x: locked.x, y: locked.y }
-        : hovered === null ? null : { x: hovered.x, y: hovered.y }
+      // A region only reports its size and spread while it is what you see.
+      const isRegion = hovered === null && locked !== null && locked.kind === 'region'
+      const position = shown === null ? null : { x: shown.x, y: shown.y }
+      const magnifyAt = isRegion
+        ? { x: locked.x + Math.floor(locked.width / 2), y: locked.y + Math.floor(locked.height / 2) }
+        : position
 
-      const tag = locked !== null
+      const onLockedPoint = locked !== null
+        && (hovered === null || (locked.kind === 'point' && hovered.x === locked.x && hovered.y === locked.y))
+      const tag = onLockedPoint
         ? h('span', { className: 'dshcp-tag', 'data-kind': 'locked' }, TEXT.lockedTag)
         : hovered !== null
           ? h('span', { className: 'dshcp-tag', 'data-kind': 'preview' }, TEXT.previewTag)
@@ -751,7 +748,7 @@ window.__ModuleLoader__.load({
             h('span', { key: 'p' }, TEXT.position),
             h('code', { key: 'v' }, `${position.x}, ${position.y}`),
           ],
-          locked === null || !isRegion ? null : [
+          !isRegion ? null : [
             h('span', { key: 'r' }, TEXT.size),
             h('code', { key: 'rv' }, `${locked.width}×${locked.height}`),
             h('span', { key: 's' }, TEXT.spread),
@@ -777,7 +774,7 @@ window.__ModuleLoader__.load({
             onMouseDown: keepFocus,
             onClick: () => {
               if (values === null) return
-              const suffix = locked !== null && locked.kind === 'region'
+              const suffix = isRegion
                 ? `${values.hex} · ${values.rgb} · region ${locked.width}×${locked.height} at (${locked.x}, ${locked.y})`
                 : `${values.hex} · ${values.rgb} · ${values.hsl}${position === null ? '' : ` · at (${position.x}, ${position.y})`}`
               copy(`${TEXT.title}: ${suffix}`, TEXT.copyForModel)
