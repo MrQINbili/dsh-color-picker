@@ -395,6 +395,9 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /** Keep the composer focused: a button that takes focus kills Cmd+C/Cmd+V there. */
+    const keepFocus = (event) => { event.preventDefault() }
+
     async function copyText(text) {
       try {
         await navigator.clipboard.writeText(text)
@@ -439,6 +442,7 @@ window.__ModuleLoader__.load({
         title: TEXT.open,
         'aria-label': TEXT.open,
         'aria-pressed': state.open,
+        onMouseDown: keepFocus,
         onClick: () => patch({ open: !state.open }),
       }, h(IconPipette))
     }
@@ -450,6 +454,7 @@ window.__ModuleLoader__.load({
         style: { background: 'transparent', color: 'var(--dsw-alias-label-primary)', boxShadow: 'inset 0 0 0 1px var(--dsw-alias-border-l2)' },
         title: TEXT.screenHint,
         'aria-label': TEXT.screenHint,
+        onMouseDown: keepFocus,
         onClick: () => { void pickFromScreen() },
       }, h(IconCrosshair))
     }
@@ -711,6 +716,7 @@ window.__ModuleLoader__.load({
           h('button', {
             type: 'button',
             className: 'dshcp-screen-copy',
+            onMouseDown: keepFocus,
             onClick: () => copy(state.screen.hex, TEXT.copied),
           }, copied === TEXT.copied ? TEXT.copied : TEXT.copy),
         ),
@@ -751,6 +757,7 @@ window.__ModuleLoader__.load({
             type: 'button',
             className: 'dshcp-btn primary',
             disabled: values === null,
+            onMouseDown: keepFocus,
             onClick: () => {
               if (values === null) return
               copy(values.hex, TEXT.copied)
@@ -760,6 +767,7 @@ window.__ModuleLoader__.load({
             type: 'button',
             className: 'dshcp-btn',
             disabled: values === null,
+            onMouseDown: keepFocus,
             onClick: () => {
               if (values === null) return
               const suffix = locked !== null && locked.kind === 'region'
@@ -774,6 +782,7 @@ window.__ModuleLoader__.load({
             type: 'button',
             className: 'dshcp-btn',
             disabled: state.image === null,
+            onMouseDown: keepFocus,
             onClick: () => {
               if (state.image === null) return
               const list = dominant(state.image, { x: 0, y: 0, width: state.image.width, height: state.image.height }, 8)
@@ -789,6 +798,7 @@ window.__ModuleLoader__.load({
                 type: 'button',
                 className: 'dshcp-chip',
                 title: `${entry.hex} · ${toRgb(entry.r, entry.g, entry.b)} · ${(entry.share * 100).toFixed(1)}%`,
+                onMouseDown: keepFocus,
                 onClick: () => copy(entry.hex, TEXT.copied),
               },
                 h('i', { style: { background: entry.hex } }),
@@ -879,27 +889,9 @@ window.__ModuleLoader__.load({
 
       if (!state.open) return null
 
-      const onPanelPaste = (event) => {
-        const items = event.clipboardData?.items
-        if (!items) return
-        for (const item of items) {
-          if (item.type && item.type.startsWith('image/')) {
-            const file = item.getAsFile()
-            if (file) {
-              event.preventDefault()
-              event.stopPropagation()
-              readImageFile(file, setImage, (error) => patch({ error: error.message }))
-            }
-            return
-          }
-        }
-      }
-
       return h('div', {
         className: 'dshcp-panel',
         ref: panelRef,
-        tabIndex: -1,
-        onPaste: onPanelPaste,
         'data-dragging': state.dragging ? 'true' : 'false',
       },
         h('div', { className: 'dshcp-head' },
@@ -908,6 +900,7 @@ window.__ModuleLoader__.load({
           h('span', { className: 'dshcp-head-hint' }, state.dragging ? TEXT.dragHint : state.image === null ? TEXT.hint : TEXT.hintActive),
           h('button', {
             type: 'button', className: 'dshcp-icon-btn', 'aria-label': TEXT.close, title: TEXT.close,
+            onMouseDown: keepFocus,
             onClick: () => patch({ open: false }),
           }, h(IconClose)),
         ),
@@ -934,14 +927,17 @@ window.__ModuleLoader__.load({
           }),
           h('button', {
             type: 'button', className: 'dshcp-btn', style: { flex: 'none', padding: '0 10px' },
+            onMouseDown: keepFocus,
             onClick: () => { void pasteFromClipboard() },
           }, TEXT.pasteClipboard),
           h('button', {
             type: 'button', className: 'dshcp-btn', style: { flex: 'none', padding: '0 10px' },
+            onMouseDown: keepFocus,
             onClick: () => inputRef.current?.click(),
           }, TEXT.pick),
           state.image === null ? null : h('button', {
             type: 'button', className: 'dshcp-btn', style: { flex: 'none', padding: '0 10px' },
+            onMouseDown: keepFocus,
             onClick: () => setImage(null),
           }, TEXT.reset),
         ),
