@@ -72,31 +72,37 @@ window.__ModuleLoader__.load({
         }
 
     const CSS = `
-.dshcp-panel{position:relative;outline:none;display:flex;flex-direction:column;gap:10px;width:100%;max-width:760px;margin:0 auto;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.dshcp-panel{position:relative;outline:none;display:flex;flex-direction:column;gap:10px;width:100%;max-width:760px;margin:0 auto;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.12);animation:dshcp-panel-in .22s cubic-bezier(.2,.8,.2,1);transition:opacity .17s ease,transform .17s cubic-bezier(.4,0,.2,1)}
+.dshcp-panel[data-open=false]{opacity:0;transform:translateY(6px) scale(.996);pointer-events:none}
 .dshcp-panel[data-dragging=true]{outline:2px dashed #4F7CFF;outline-offset:-6px}
+.dshcp-panel > *{animation:dshcp-fade .18s ease both}
+.dshcp-panel > *:nth-child(2){animation-delay:.03s}
+.dshcp-panel > *:nth-child(3){animation-delay:.06s}
 .dshcp-head{display:flex;align-items:center;gap:8px}
 .dshcp-head-title{font-size:13px;font-weight:600}
 .dshcp-head-hint{flex:1;min-width:0;font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dshcp-icon-btn{display:grid;place-items:center;width:26px;height:26px;flex:none;border:none;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer}
+.dshcp-icon-btn{display:grid;place-items:center;width:26px;height:26px;flex:none;border:none;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;transition:background-color .14s ease,color .14s ease,transform .1s ease}
 .dshcp-icon-btn:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
 .dshcp-body{display:flex;gap:12px;align-items:stretch}
 .dshcp-stage{--cp-stage:260px;position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;height:var(--cp-stage);border-radius:10px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}
-.dshcp-frame{position:relative;display:inline-flex;max-width:100%;max-height:100%}
+.dshcp-frame{animation:dshcp-scale-in .22s cubic-bezier(.2,.8,.2,1);position:relative;display:inline-flex;max-width:100%;max-height:100%}
 .dshcp-img{display:block;max-width:100%;max-height:calc(var(--cp-stage) - 8px);width:auto;height:auto;cursor:crosshair;user-select:none;-webkit-user-drag:none}
 .dshcp-ghost{position:absolute;pointer-events:none;border:1px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35);background:rgba(79,124,255,.22)}
 .dshcp-ghost[data-locked=true]{animation:dshcp-fade .14s ease-out;background:rgba(79,124,255,.14);border-style:dashed}
 .dshcp-pin{animation:dshcp-pop .16s ease-out;position:absolute;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 0 3px rgba(79,124,255,.35)}
 .dshcp-empty{display:flex;flex-direction:column;cursor:pointer;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:var(--dsw-alias-label-secondary)}
+.dshcp-empty{transition:background-color .16s ease}
+.dshcp-empty:hover{background:rgba(127,127,127,.08)}
 .dshcp-empty:hover b{color:#7ea2ff}
 .dshcp-empty b{color:var(--dsw-alias-label-primary);font-weight:600;font-size:13px}
 .dshcp-empty span{font-size:12px;max-width:340px}
 .dshcp-side{width:236px;flex:none;display:flex;flex-direction:column;gap:10px}
 .dshcp-swatch-row{display:flex;align-items:center;gap:10px}
 .dshcp-swatch{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
-.dshcp-swatch-fill{width:100%;height:100%;border-radius:9px}
+.dshcp-swatch-fill{width:100%;height:100%;border-radius:9px;transition:background-color .16s ease}
 .dshcp-hex{display:flex;align-items:center;gap:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:600;letter-spacing:.02em}
 .dshcp-hex small{font-size:11px;font-weight:400;color:var(--dsw-alias-label-secondary)}
-.dshcp-tag{display:inline-flex;align-items:center;gap:3px;padding:0 5px;height:15px;border-radius:999px;font-size:10px;font-weight:500;font-family:inherit}
+.dshcp-tag{animation:dshcp-fade .16s ease;display:inline-flex;align-items:center;gap:3px;padding:0 5px;height:15px;border-radius:999px;font-size:10px;font-weight:500;font-family:inherit}
 .dshcp-tag[data-kind=locked]{background:rgba(79,124,255,.18);color:#7ea2ff}
 .dshcp-tag[data-kind=preview]{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
 .dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px;color:var(--dsw-alias-label-secondary)}
@@ -105,25 +111,28 @@ window.__ModuleLoader__.load({
 .dshcp-copyable:hover{color:#7ea2ff}
 .dshcp-toast{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:2px 7px;border-radius:5px;background:rgba(16,20,30,.96);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:10px;font-weight:400;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;animation:dshcp-rise .14s ease-out}
 .dshcp-toast::after{content:'';position:absolute;bottom:100%;left:50%;margin-left:-4px;border:4px solid transparent;border-bottom-color:rgba(16,20,30,.96)}
+@keyframes dshcp-panel-in{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
+@keyframes dshcp-scale-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+@keyframes dshcp-chip-in{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes dshcp-rise{from{opacity:0;transform:translate(-50%,-4px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes dshcp-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 @keyframes dshcp-fade{from{opacity:0}to{opacity:1}}
 .dshcp-values code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
 .dshcp-mag{width:120px;height:120px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);image-rendering:pixelated;align-self:center}
 .dshcp-actions{display:flex;gap:6px}
-.dshcp-btn{flex:1;height:28px;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:12px;cursor:pointer;white-space:nowrap}
+.dshcp-btn{flex:1;height:28px;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:12px;cursor:pointer;white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,transform .1s ease,opacity .14s ease}
 .dshcp-btn:hover{background:var(--dsw-alias-bg-layer-2)}
 .dshcp-btn:active,.dshcp-chip:active,.dshcp-stage-tool:active{transform:scale(.96)}
 .dshcp-btn:disabled{opacity:.5;cursor:default}
 .dshcp-btn.primary{background:var(--dsw-alias-label-primary);border-color:transparent;color:var(--dsw-alias-bg-base);font-weight:600}
 .dshcp-palette{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
-.dshcp-chip{display:flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-2);font-size:11px;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.dshcp-chip{display:flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-2);font-size:11px;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;animation:dshcp-chip-in .2s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 18ms);transition:background-color .14s ease,transform .1s ease,color .14s ease}
 .dshcp-chip i{width:8px;height:8px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.18)}
 .dshcp-muted{font-size:11px;color:var(--dsw-alias-label-secondary)}
 .dshcp-status{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dsw-alias-label-secondary);min-height:16px}
 .dshcp-error{color:var(--dsw-alias-state-error-primary)}
 .dshcp-spacer{flex:1}
-.dshcp-trigger{display:grid;place-items:center;width:32px;height:32px;flex:none;position:relative;z-index:1;border:none;border-radius:999px;background:#4F7CFF;color:#fff;cursor:pointer}
+.dshcp-trigger{display:grid;place-items:center;width:32px;height:32px;flex:none;position:relative;z-index:1;border:none;border-radius:999px;background:#4F7CFF;color:#fff;cursor:pointer;transition:background-color .15s ease,transform .12s ease,box-shadow .18s ease}
 .dshcp-trigger:hover{background:#6289ff}
 .dshcp-trigger:active{transform:scale(.94)}
 .dshcp-trigger[data-open=true]{background:#4F7CFF;color:#fff;box-shadow:0 0 0 3px rgba(79,124,255,.28)}
@@ -133,10 +142,11 @@ window.__ModuleLoader__.load({
 .dshcp-screen-copy{flex:none;height:24px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:6px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:11px;cursor:pointer}
 .dshcp-screen-copy:hover{background:var(--dsw-alias-bg-layer-2)}
 .dshcp-stage-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
-.dshcp-stage-tool{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px)}
+.dshcp-stage-tool{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px);transition:background-color .14s ease,transform .1s ease,opacity .14s ease}
 .dshcp-stage-tool:hover{background:rgba(18,22,33,.95)}
 .dshcp-dropmask{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:rgba(20,26,40,.72);color:#fff;font-size:12px;pointer-events:none;z-index:5}
 @media (max-width:720px){.dshcp-body{flex-direction:column}.dshcp-side{width:100%}.dshcp-stage{--cp-stage:200px}}
+@media (prefers-reduced-motion:reduce){.dshcp-panel,.dshcp-frame,.dshcp-chip,.dshcp-tag,.dshcp-pin,.dshcp-ghost,.dshcp-toast{animation:none!important}.dshcp-panel,.dshcp-btn,.dshcp-chip,.dshcp-trigger,.dshcp-stage-tool,.dshcp-icon-btn,.dshcp-swatch-fill,.dshcp-copyable{transition:none!important}}
 `
 
     /* ---------------------------------------------------------------- store */
@@ -842,9 +852,10 @@ window.__ModuleLoader__.load({
               h('div', { key: 'scope', className: 'dshcp-muted', style: { marginBottom: -4 } }, state.paletteScope ?? TEXT.paletteScopeAll),
               h('div', { key: 'list', className: 'dshcp-palette' },
                 state.palette.map((entry, index) => h('button', {
-                  key: `${entry.hex}-${index}`,
+                  key: `${state.paletteScope}-${entry.hex}-${index}`,
                   type: 'button',
                   className: 'dshcp-chip',
+                  style: { '--i': index },
                   title: `${entry.hex} · ${toRgb(entry.r, entry.g, entry.b)} · ${(entry.share * 100).toFixed(1)}%`,
                   onMouseDown: keepFocus,
                   onClick: () => { void copyText(entry.hex) },
@@ -860,6 +871,16 @@ window.__ModuleLoader__.load({
       const state = useStore()
       const inputRef = React.useRef(null)
       const panelRef = React.useRef(null)
+      const [mounted, setMounted] = React.useState(state.open)
+
+      React.useEffect(() => {
+        if (state.open) {
+          setMounted(true)
+          return undefined
+        }
+        const timer = window.setTimeout(() => setMounted(false), 170)
+        return () => window.clearTimeout(timer)
+      }, [state.open])
 
       React.useEffect(() => {
         if (!state.open) return undefined
@@ -954,11 +975,12 @@ window.__ModuleLoader__.load({
         }
       }, [state.open])
 
-      if (!state.open) return null
+      if (!mounted) return null
 
       return h('div', {
         className: 'dshcp-panel',
         ref: panelRef,
+        'data-open': state.open ? 'true' : 'false',
         'data-dragging': state.dragging ? 'true' : 'false',
       },
         h('div', { className: 'dshcp-head' },
