@@ -84,8 +84,8 @@ window.__ModuleLoader__.load({
 .dshcp-frame{position:relative;display:inline-flex;max-width:100%;max-height:100%}
 .dshcp-img{display:block;max-width:100%;max-height:calc(var(--cp-stage) - 8px);width:auto;height:auto;cursor:crosshair;user-select:none;-webkit-user-drag:none}
 .dshcp-ghost{position:absolute;pointer-events:none;border:1px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35);background:rgba(79,124,255,.22)}
-.dshcp-ghost[data-locked=true]{background:rgba(79,124,255,.14);border-style:dashed}
-.dshcp-pin{position:absolute;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 0 3px rgba(79,124,255,.35)}
+.dshcp-ghost[data-locked=true]{animation:dshcp-fade .14s ease-out;background:rgba(79,124,255,.14);border-style:dashed}
+.dshcp-pin{animation:dshcp-pop .16s ease-out;position:absolute;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 0 3px rgba(79,124,255,.35)}
 .dshcp-empty{display:flex;flex-direction:column;cursor:pointer;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:var(--dsw-alias-label-secondary)}
 .dshcp-empty:hover b{color:#7ea2ff}
 .dshcp-empty b{color:var(--dsw-alias-label-primary);font-weight:600;font-size:13px}
@@ -100,11 +100,20 @@ window.__ModuleLoader__.load({
 .dshcp-tag[data-kind=locked]{background:rgba(79,124,255,.18);color:#7ea2ff}
 .dshcp-tag[data-kind=preview]{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
 .dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.dshcp-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
+.dshcp-copyable{position:relative;cursor:copy;border-radius:4px;transition:color .12s ease}
+.dshcp-copyable:hover{color:#7ea2ff}
+.dshcp-toast{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:2px 7px;border-radius:5px;background:rgba(16,20,30,.96);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:10px;font-weight:400;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;animation:dshcp-rise .14s ease-out}
+.dshcp-toast::after{content:'';position:absolute;top:100%;left:50%;margin-left:-4px;border:4px solid transparent;border-top-color:rgba(16,20,30,.96)}
+@keyframes dshcp-rise{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes dshcp-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes dshcp-fade{from{opacity:0}to{opacity:1}}
 .dshcp-values code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
 .dshcp-mag{width:120px;height:120px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);image-rendering:pixelated;align-self:center}
 .dshcp-actions{display:flex;gap:6px}
 .dshcp-btn{flex:1;height:28px;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:12px;cursor:pointer;white-space:nowrap}
 .dshcp-btn:hover{background:var(--dsw-alias-bg-layer-2)}
+.dshcp-btn:active,.dshcp-chip:active,.dshcp-stage-tool:active{transform:scale(.96)}
 .dshcp-btn:disabled{opacity:.5;cursor:default}
 .dshcp-btn.primary{background:var(--dsw-alias-label-primary);border-color:transparent;color:var(--dsw-alias-bg-base);font-weight:600}
 .dshcp-palette{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
@@ -116,6 +125,7 @@ window.__ModuleLoader__.load({
 .dshcp-spacer{flex:1}
 .dshcp-trigger{display:grid;place-items:center;width:32px;height:32px;flex:none;position:relative;z-index:1;border:none;border-radius:999px;background:#4F7CFF;color:#fff;cursor:pointer}
 .dshcp-trigger:hover{background:#6289ff}
+.dshcp-trigger:active{transform:scale(.94)}
 .dshcp-trigger[data-open=true]{background:#4F7CFF;color:#fff;box-shadow:0 0 0 3px rgba(79,124,255,.28)}
 .dshcp-screen{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;background:var(--dsw-alias-bg-layer-2)}
 .dshcp-screen .dshcp-swatch{width:26px;height:26px;border-radius:7px}
@@ -123,7 +133,7 @@ window.__ModuleLoader__.load({
 .dshcp-screen-copy{flex:none;height:24px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:6px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:11px;cursor:pointer}
 .dshcp-screen-copy:hover{background:var(--dsw-alias-bg-layer-2)}
 .dshcp-stage-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
-.dshcp-stage-tool{height:22px;padding:0 8px;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px)}
+.dshcp-stage-tool{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px)}
 .dshcp-stage-tool:hover{background:rgba(18,22,33,.95)}
 .dshcp-dropmask{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:rgba(20,26,40,.72);color:#fff;font-size:12px;pointer-events:none;z-index:5}
 @media (max-width:720px){.dshcp-body{flex-direction:column}.dshcp-side{width:100%}.dshcp-stage{--cp-stage:200px}}
@@ -300,6 +310,10 @@ window.__ModuleLoader__.load({
     /** Dominant colors for what is locked: a region, or the whole image. */
     function computePalette(image, locked, count = 8) {
       if (image === null) return []
+      if (locked !== null && locked.kind === 'point') {
+        const { r, g, b } = locked.color
+        return [{ r, g, b, share: 1, hex: toHex({ r, g, b }) }]
+      }
       const rect = locked !== null && locked.kind === 'region'
         ? { x: locked.x, y: locked.y, width: locked.width, height: locked.height }
         : { x: 0, y: 0, width: image.width, height: image.height }
@@ -379,6 +393,31 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function IconImage() {
+      return h('svg', {
+        viewBox: '0 0 16 16', width: 13, height: 13,
+        fill: 'none', stroke: 'currentColor', strokeWidth: 1.3,
+        strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
+      },
+        h('rect', { x: 2, y: 3, width: 12, height: 10, rx: 2 }),
+        h('path', { d: 'M2.5 10.5l3-3 2.5 2.5 2-2 3.5 3.5' }),
+        h('circle', { cx: 10.5, cy: 6, r: 1 }),
+      )
+    }
+
+    function IconTrash() {
+      return h('svg', {
+        viewBox: '0 0 16 16', width: 13, height: 13,
+        fill: 'none', stroke: 'currentColor', strokeWidth: 1.3,
+        strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
+      },
+        h('path', { d: 'M3 4.5h10' }),
+        h('path', { d: 'M6.5 4.5V3h3v1.5' }),
+        h('path', { d: 'M4.6 4.5l.6 8.1a1 1 0 0 0 1 .9h3.6a1 1 0 0 0 1-.9l.6-8.1' }),
+        h('path', { d: 'M6.8 7v3.6M9.2 7v3.6' }),
+      )
+    }
+
     function IconClose() {
       return h('svg', { viewBox: '0 0 16 16', width: 14, height: 14, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', 'aria-hidden': true },
         h('path', { d: 'M4 4l8 8M12 4l-8 8' }),
@@ -387,6 +426,29 @@ window.__ModuleLoader__.load({
 
     /** Keep the composer focused: a button that takes focus kills Cmd+C/Cmd+V there. */
     const keepFocus = (event) => { event.preventDefault() }
+
+    function CopyValue({ value, children, className, style }) {
+      const [done, setDone] = React.useState(false)
+      const timer = React.useRef(null)
+      React.useEffect(() => () => window.clearTimeout(timer.current), [])
+      const onClick = async () => {
+        if (!(await copyText(value))) return
+        setDone(true)
+        window.clearTimeout(timer.current)
+        timer.current = window.setTimeout(() => setDone(false), 1200)
+      }
+      return h('span', {
+        className: `dshcp-copyable${className === undefined ? '' : ` ${className}`}`,
+        style,
+        title: TEXT.copyHint,
+        role: 'button',
+        onMouseDown: keepFocus,
+        onClick: () => { void onClick() },
+      },
+        children,
+        done ? h('span', { className: 'dshcp-toast' }, TEXT.copiedParam) : null,
+      )
+    }
 
     async function copyText(text) {
       try {
@@ -576,7 +638,7 @@ window.__ModuleLoader__.load({
           locked: lockedPoint,
           hover: null,
           palette: computePalette(image, lockedPoint),
-          paletteScope: TEXT.paletteScopeAll,
+          paletteScope: TEXT.paletteScopePoint,
           message: null,
         })
       }
@@ -662,15 +724,19 @@ window.__ModuleLoader__.load({
                 h('button', {
                   type: 'button',
                   className: 'dshcp-stage-tool',
+                  title: TEXT.changeImage,
+                  'aria-label': TEXT.changeImage,
                   onMouseDown: keepFocus,
                   onClick: () => onPickFile?.(),
-                }, TEXT.changeImage),
+                }, h(IconImage)),
                 h('button', {
                   type: 'button',
                   className: 'dshcp-stage-tool',
+                  title: TEXT.reset,
+                  'aria-label': TEXT.reset,
                   onMouseDown: keepFocus,
                   onClick: () => onClear?.(),
-                }, TEXT.reset),
+                }, h(IconTrash)),
               ),
             ],
       )
@@ -681,18 +747,6 @@ window.__ModuleLoader__.load({
       const hovered = state.hover
       const shown = hovered !== null ? hovered : locked
       const color = shown === null ? null : shown.color
-      const [copied, setCopied] = React.useState(null)
-
-      const flash = (label) => {
-        setCopied(label)
-        window.setTimeout(() => setCopied(null), 1200)
-      }
-
-      const copy = async (value, label) => {
-        const ok = await copyText(value)
-        flash(ok ? label : null)
-      }
-
       const values = color === null
         ? null
         : {
@@ -707,7 +761,6 @@ window.__ModuleLoader__.load({
       const magnifyAt = isRegion
         ? { x: locked.x + Math.floor(locked.width / 2), y: locked.y + Math.floor(locked.height / 2) }
         : position
-
       const onLockedPoint = locked !== null
         && (hovered === null || (locked.kind === 'point' && hovered.x === locked.x && hovered.y === locked.y))
       const tag = onLockedPoint
@@ -722,15 +775,11 @@ window.__ModuleLoader__.load({
             h('div', { className: 'dshcp-swatch-fill', style: { background: state.screen.hex } }),
           ),
           h('div', { style: { minWidth: 0, flex: 1 } },
-            h('div', { className: 'dshcp-hex' }, state.screen.hex),
+            h('div', { className: 'dshcp-hex' },
+              h(CopyValue, { value: state.screen.hex }, state.screen.hex),
+            ),
             h('div', { className: 'dshcp-muted' }, TEXT.screenPick),
           ),
-          h('button', {
-            type: 'button',
-            className: 'dshcp-screen-copy',
-            onMouseDown: keepFocus,
-            onClick: () => copy(state.screen.hex, TEXT.copied),
-          }, copied === TEXT.copied ? TEXT.copied : TEXT.copy),
         ),
         h('div', { className: 'dshcp-swatch-row' },
           h('div', { className: 'dshcp-swatch' },
@@ -741,7 +790,9 @@ window.__ModuleLoader__.load({
           ),
           h('div', { style: { minWidth: 0, flex: 1 } },
             h('div', { className: 'dshcp-hex' },
-              values === null ? h('small', null, TEXT.noPickYet) : values.hex,
+              values === null
+                ? h('small', null, TEXT.noPickYet)
+                : h(CopyValue, { value: values.hex }, values.hex),
             ),
             h('div', { className: 'dshcp-muted', style: { display: 'flex', alignItems: 'center', gap: 6 } },
               tag,
@@ -750,8 +801,10 @@ window.__ModuleLoader__.load({
           ),
         ),
         values === null ? null : h('div', { className: 'dshcp-values' },
-          h('span', null, 'RGB'), h('code', null, values.rgb),
-          h('span', null, 'HSL'), h('code', null, values.hsl),
+          h('span', null, 'RGB'),
+          h(CopyValue, { value: values.rgb, className: 'dshcp-value' }, values.rgb),
+          h('span', null, 'HSL'),
+          h(CopyValue, { value: values.hsl, className: 'dshcp-value' }, values.hsl),
           position === null ? null : [
             h('span', { key: 'p' }, TEXT.position),
             h('code', { key: 'v' }, `${position.x}, ${position.y}`),
@@ -767,31 +820,6 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dshcp-actions' },
           h('button', {
             type: 'button',
-            className: 'dshcp-btn primary',
-            disabled: values === null,
-            onMouseDown: keepFocus,
-            onClick: () => {
-              if (values === null) return
-              copy(values.hex, TEXT.copied)
-            },
-          }, copied === TEXT.copied ? TEXT.copied : `${TEXT.copy} HEX`),
-          h('button', {
-            type: 'button',
-            className: 'dshcp-btn',
-            disabled: values === null,
-            onMouseDown: keepFocus,
-            onClick: () => {
-              if (values === null) return
-              const suffix = isRegion
-                ? `${values.hex} · ${values.rgb} · region ${locked.width}×${locked.height} at (${locked.x}, ${locked.y})`
-                : `${values.hex} · ${values.rgb} · ${values.hsl}${position === null ? '' : ` · at (${position.x}, ${position.y})`}`
-              copy(`${TEXT.title}: ${suffix}`, TEXT.copyForModel)
-            },
-          }, copied === TEXT.copyForModel ? TEXT.copied : TEXT.copyForModel),
-        ),
-        h('div', { className: 'dshcp-actions' },
-          h('button', {
-            type: 'button',
             className: 'dshcp-btn',
             disabled: state.image === null,
             onMouseDown: keepFocus,
@@ -801,7 +829,7 @@ window.__ModuleLoader__.load({
               patch({
                 palette: computePalette(state.image, state.locked),
                 paletteScope: region === null
-                  ? TEXT.paletteScopeAll
+                  ? (locked !== null && locked.kind === 'point' ? TEXT.paletteScopePoint : TEXT.paletteScopeAll)
                   : `${TEXT.paletteScopeRegion} ${region.width}×${region.height}`,
                 message: null,
               })
@@ -813,18 +841,18 @@ window.__ModuleLoader__.load({
           : [
               h('div', { key: 'scope', className: 'dshcp-muted', style: { marginBottom: -4 } }, state.paletteScope ?? TEXT.paletteScopeAll),
               h('div', { key: 'list', className: 'dshcp-palette' },
-              state.palette.map((entry, index) => h('button', {
-                key: `${entry.hex}-${index}`,
-                type: 'button',
-                className: 'dshcp-chip',
-                title: `${entry.hex} · ${toRgb(entry.r, entry.g, entry.b)} · ${(entry.share * 100).toFixed(1)}%`,
-                onMouseDown: keepFocus,
-                onClick: () => copy(entry.hex, TEXT.copied),
-              },
-                h('i', { style: { background: entry.hex } }),
-                entry.hex,
-              )),
-            )],
+                state.palette.map((entry, index) => h('button', {
+                  key: `${entry.hex}-${index}`,
+                  type: 'button',
+                  className: 'dshcp-chip',
+                  title: `${entry.hex} · ${toRgb(entry.r, entry.g, entry.b)} · ${(entry.share * 100).toFixed(1)}%`,
+                  onMouseDown: keepFocus,
+                  onClick: () => { void copyText(entry.hex) },
+                },
+                  h('i', { style: { background: entry.hex } }),
+                  entry.hex,
+                )),
+              )],
       )
     }
 
