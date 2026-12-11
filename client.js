@@ -84,8 +84,6 @@ window.__ModuleLoader__.load({
 .dshcp-frame{position:relative;display:inline-flex;max-width:100%;max-height:100%}
 .dshcp-img{display:block;max-width:100%;max-height:calc(var(--cp-stage) - 8px);width:auto;height:auto;cursor:crosshair;user-select:none;-webkit-user-drag:none}
 .dshcp-ghost{position:absolute;pointer-events:none;border:1px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35);background:rgba(79,124,255,.22)}
-.dshcp-cross{position:absolute;pointer-events:none;width:1px;height:100%;background:rgba(255,255,255,.8);mix-blend-mode:difference}
-.dshcp-cross-h{position:absolute;pointer-events:none;height:1px;width:100%;background:rgba(255,255,255,.8);mix-blend-mode:difference}
 .dshcp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:var(--dsw-alias-label-secondary)}
 .dshcp-empty b{color:var(--dsw-alias-label-primary);font-weight:600;font-size:13px}
 .dshcp-empty span{font-size:12px;max-width:340px}

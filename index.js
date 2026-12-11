@@ -348,8 +348,8 @@ function createDefinition(ctx) {
 
       if (args.mode === 'point') {
         value.points = args.points.map((point) => {
-          const x = toPixel(point.x, width, args.coords)
-          const y = toPixel(point.y, height, args.coords)
+          const x = Math.min(Math.max(toPixel(point.x, width, args.coords), 0), width - 1)
+          const y = Math.min(Math.max(toPixel(point.y, height, args.coords), 0), height - 1)
           return { x, y, ...describeColor(pixelAt(data, width, height, x, y)) }
         })
       }
