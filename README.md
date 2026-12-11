@@ -1,0 +1,96 @@
+# DSH 取色器 / Color picker
+
+从截图里读**真实像素颜色**的 DeepSeek Harness 插件。给模型一双不会看走眼的眼睛：不是「这大概是浅蓝」，而是 `#C1EBFF`。
+
+> A DeepSeek Harness plugin that reads real pixel colors out of screenshots — for both the model (`pick_color` tool) and you (an eyedropper panel next to the composer).
+
+## 为什么
+
+模型看截图给色是**估**的：浅蓝答成 `#B8E0F0`、深底上的字差出二十个色阶都很正常。做 UI 还原、对设计稿、核品牌色时，这点偏差就是"不像"的来源。
+
+这个插件把「看」换成「读」。
+
+## 两个入口
+
+| | 入口 | 谁用 |
+| --- | --- | --- |
+| 面板 | 输入框左下角吸管按钮 | 你：拖入 / ⌘V 粘贴截图，鼠标取色，区域平均，主色板，一键复制 |
+| 工具 | `pick_color` | 模型：按坐标或区域读取精确 HEX / RGB / HSL，读不到就取当前对话最新的截图 |
+
+## 安装
+
+插件以本地 bundle 目录的形式安装：
+
+1. **Plugins** → **Add plugin** → 选择本目录（含 `package.json` 与 `cordis.patch.yml`）；
+2. 启用 `取色器`；
+3. 新开一个对话，输入框左下角出现吸管按钮。
+
+也可以用 `plugin_manager` 的 `install_bundle`，`target` 指向本目录。
+
+## 面板用法
+
+- **拖入 / ⌘V / 选择图片** —— 图片只在本机读取，不上传。
+- **像素模式**：移动读色，放大镜放大 15×15 像素并标出命中格；点击锁定。
+- **区域模式**：拖一个矩形，松开得到平均色、中位色和色差 `spread`。
+- **提取主色**：整图聚类出占比最高的颜色。
+- 复制 HEX / RGB / HSL，或「复制给模型」生成一句带坐标的描述。
+
+## 工具用法
+
+```jsonc
+// 精确取一个点
+{ "image": "/tmp/shot.png", "points": [{ "x": 120, "y": 64 }] }
+
+// 区域平均（拿不准像素位置时用相对坐标）
+{ "image": "/tmp/shot.png", "mode": "region", "coords": "relative",
+  "region": { "x": 0.12, "y": 0.05, "width": 0.2, "height": 0.04 } }
+
+// 整图主色
+{ "mode": "palette", "count": 8 }        // 省略 image 时读最近上传的截图
+
+// 8×8 网格色图，先定位再精确取点
+{ "image": "/tmp/shot.png", "mode": "grid", "columns": 8, "rows": 8 }
+```
+
+返回示例：
+
+```
+Image 1206×892 PNG (latest uploaded image, 12s ago)
+/Users/…/.dsh/attachments/v1/objects/4d/4d9f…
+Point (120, 64): #C1EBFF · rgb(193, 235, 255) · hsl(199.4, 100%, 87.8%)
+Region 200×48 at (80, 40): mean #C1EBFF · median #C1EBFF · spread 0/255 · 9600 px
+Dominant colors:
+  1. #C1EBFF  62.4%  rgb(193, 235, 255)
+  2. #FFFFFF  31.8%  rgb(255, 255, 255)
+```
+
+## 实现
+
+- **`lib/png.js`** —— 零依赖 PNG 解码器：调色板、灰度、RGB、Alpha、16 位、Adam7 隔行都支持，`node:zlib` 解压后按 PNG 规范反滤波。
+- **`lib/image.js`** —— 统一解码入口。PNG 走内置解码器；JPEG / WebP / GIF 先尝试宿主自带的 `sharp`，再退到 macOS `sips` 转 PNG。
+- **`lib/color.js`** —— 色彩换算与统计。区域均值忽略全透明像素，主色用 5-bit 分桶投票后取桶内均值。
+- **`index.js`** —— 注册 `pick_color`；相对路径按会话工作目录解析；不带路径时按修改时间找附件仓库里最新的图片。
+- **`client.js`** —— 面板。Canvas 读像素，`image-rendering: pixelated` 放大镜，主题只用 `--dsw-alias-*` token。
+
+解码正确性用宿主的 `sharp` 做过逐字节对照：PNG / JPEG / WebP 三张真实截图，RGBA 字节差异为 0。
+
+## 限制
+
+- 16 位 PNG 降到 8 位读取。
+- 半透明像素不参与区域平均（避免透明背景把颜色拉黑）。
+- 面板不列历史截图，只处理当前拖入 / 粘贴的图。
+- JPEG / WebP / GIF 依赖宿主的图像栈或 macOS `sips`。
+
+## 开发
+
+```bash
+node --check index.js
+node --check client.js
+node --check lib/png.js
+```
+
+没有构建步骤：`client.js` 直接以 `window.__ModuleLoader__` 工厂形式加载，React 由宿主提供。
+
+## License
+
+MIT

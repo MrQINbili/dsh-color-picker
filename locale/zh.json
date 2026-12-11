@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "取色器",
+    "description": "对截图取真实像素颜色：输入框旁打开取色面板，拖入或粘贴截图即可读出色值；模型也可以通过 pick_color 工具读出精确的 HEX / RGB / HSL。图片只在本机读取。",
+    "detail": "docs/DETAIL.md"
+  }
+}

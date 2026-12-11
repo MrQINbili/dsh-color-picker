@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Color picker",
+    "description": "Reads real pixel colors from screenshots: an eyedropper panel beside the composer for dropped or pasted images, and a pick_color tool that returns exact HEX, RGB, and HSL values. Images are read locally.",
+    "detail": "docs/DETAIL.md"
+  }
+}
