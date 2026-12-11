@@ -24,6 +24,34 @@ import { decodeImage } from './lib/image.js'
 /** Services this plugin needs before it activates. */
 export const inject = ['tools']
 
+/** Recent user text per session, used to decide whether a color was actually requested. */
+const recentUserText = new Map()
+
+/** Words that mean the user wants a color value, not a description of the picture. */
+const COLOR_INTENT = /(颜色|色值|色号|取色|吸色|吸管|配色|主色|色调|色相|色差|背景色|文字色|描边色|填充色|hex|rgb|rgba|hsl|hsla|color|colour|palette|tint|shade|#[0-9a-f]{3,8}\b)/i
+
+/**
+ * Remember what the user last asked for.
+ * @param {string} agentId
+ * @param {readonly any[]} messages
+ */
+function recordUserText(agentId, messages) {
+  if (typeof agentId !== 'string' || !Array.isArray(messages)) return
+  const texts = []
+  for (let index = messages.length - 1; index >= 0 && texts.length < 5; index -= 1) {
+    const message = messages[index]
+    if (message === null || typeof message !== 'object' || message.role !== 'user') continue
+    const content = Array.isArray(message.content) ? message.content : []
+    const text = content
+      .filter((block) => block !== null && typeof block === 'object' && block.type === 'text')
+      .map((block) => String(block.text ?? ''))
+      .join('\n')
+      .trim()
+    if (text !== '') texts.unshift(text)
+  }
+  if (texts.length > 0) recentUserText.set(agentId, texts)
+}
+
 /** Default number of dominant colors. */
 const DEFAULT_COUNT = 6
 /** Default grid resolution for the overview mode. */
@@ -243,7 +271,10 @@ function createDefinition(ctx) {
     name: 'pick_color',
     description:
       'Read exact pixel colors from a screenshot or image file: hex, rgb, hsl, region averages, and dominant colors. '
-      + 'Use it whenever a user asks about the color of something they can see, instead of estimating from the picture. '
+      + 'Call it only when the user explicitly asks for a color value — "what color is this button", "give me the hex", '
+      + '"is this the same blue", "extract the palette". A screenshot on its own is not a request to sample colors: '
+      + 'when the user asks what the image shows, comments on its content or layout, or merely attaches it, answer from '
+      + 'the picture without calling this tool. '
       + 'Coordinates are pixels from the top-left of the image the tool reports; pass coords:"relative" with 0–1 values '
       + 'when the exact pixel position is uncertain.',
     parameters: {
@@ -328,6 +359,16 @@ function createDefinition(ctx) {
       return { card: 'generic', title: `Pick color (${mode})`, kind: 'read' }
     },
     async execute(rawArgs, exec) {
+      if (exec.agent !== undefined) {
+        const texts = recentUserText.get(exec.agent.id)
+        if (texts !== undefined && texts.length > 0 && !COLOR_INTENT.test(texts.join('\n'))) {
+          throw new Error(
+            'The user has not asked for a color value in this conversation. '
+            + 'pick_color only runs when the user explicitly asks to read, extract, or compare colors. '
+            + 'Answer from what you can see instead; if a color really matters, ask the user first.',
+          )
+        }
+      }
       const args = parseArgs(rawArgs)
       const cwd = await resolveCwd(exec)
       const image = await resolveImage(args.image, cwd)
@@ -436,6 +477,24 @@ function createDefinition(ctx) {
  * @param {any} ctx
  */
 export function apply(ctx) {
+  ctx.effect(() => ctx.on('agent/pre-step', async (event, next) => {
+    try {
+      recordUserText(event?.agent?.id, event?.messages ?? [])
+    } catch {}
+    return next()
+  }), 'color-picker: track user intent')
+
+  const prompts = ctx.get('systemPrompt')
+  if (prompts !== undefined) {
+    ctx.effect(() => prompts.section({
+      name: 'color-picker',
+      order: 120,
+      text: 'pick_color reads exact pixel colors. Call it only when the user explicitly asks for a color, a hex code, '
+        + 'or a palette from an image. An attached screenshot is not by itself a request to sample colors: if the user '
+        + 'asks what the picture shows or comments on its content, answer without calling it.',
+    }), 'color-picker: prompt section')
+  }
+
   const definition = createDefinition(ctx)
   ctx.effect(() => ctx.tools.register(definition), 'color-picker: pick_color')
 }
