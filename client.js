@@ -14,7 +14,7 @@ window.__ModuleLoader__.load({
           hintActive: '移动预览 · 点击锁定 · 拖拽取区域平均',
           pick: '选择图片',
           emptyTitle: '还没有图片',
-          emptyBody: '拖入截图、点「粘贴剪贴板」，或选择文件。图片只在本机读取，不会上传。',
+          emptyBody: '点击这里选择图片，或按 ⌘V 粘贴。图片只在本机读取，不会上传。',
           extract: '提取主色',
           reset: '清空',
           copy: '复制',
@@ -50,7 +50,7 @@ window.__ModuleLoader__.load({
           hintActive: 'Hover to preview · click to lock · drag to average',
           pick: 'Choose image',
           emptyTitle: 'No image yet',
-          emptyBody: 'Drop a screenshot, paste the clipboard, or use the button below. The image is read locally and never uploaded.',
+          emptyBody: 'Click here to choose an image, or press ⌘V. The image is read locally and never uploaded.',
           extract: 'Extract palette',
           reset: 'Clear',
           copy: 'Copy',
@@ -94,7 +94,8 @@ window.__ModuleLoader__.load({
 .dshcp-ghost{position:absolute;pointer-events:none;border:1px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35);background:rgba(79,124,255,.22)}
 .dshcp-ghost[data-locked=true]{background:rgba(79,124,255,.14);border-style:dashed}
 .dshcp-pin{position:absolute;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 0 3px rgba(79,124,255,.35)}
-.dshcp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:var(--dsw-alias-label-secondary)}
+.dshcp-empty{display:flex;flex-direction:column;cursor:pointer;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:var(--dsw-alias-label-secondary)}
+.dshcp-empty:hover b{color:#7ea2ff}
 .dshcp-empty b{color:var(--dsw-alias-label-primary);font-weight:600;font-size:13px}
 .dshcp-empty span{font-size:12px;max-width:340px}
 .dshcp-side{width:236px;flex:none;display:flex;flex-direction:column;gap:10px}
@@ -502,7 +503,7 @@ window.__ModuleLoader__.load({
       return h('canvas', { ref, className: 'dshcp-mag', width: 120, height: 120 })
     }
 
-    function Stage({ state }) {
+    function Stage({ state, onPickFile }) {
       const image = state.image
       const [ghost, setGhost] = React.useState(null)
       const imageRef = React.useRef(null)
@@ -622,7 +623,13 @@ window.__ModuleLoader__.load({
 
       return h('div', { className: 'dshcp-stage' },
         image === null
-          ? h('div', { className: 'dshcp-empty' },
+          ? h('div', {
+              className: 'dshcp-empty',
+              role: 'button',
+              title: TEXT.clickPick,
+              onMouseDown: keepFocus,
+              onClick: () => onPickFile?.(),
+            },
               h(IconPipette, { size: 22 }),
               h('b', null, TEXT.emptyTitle),
               h('span', null, state.dragging ? TEXT.dropHint : TEXT.emptyBody),
@@ -868,6 +875,23 @@ window.__ModuleLoader__.load({
             readImageFile(file, setImage, (error) => patch({ error: error.message }))
           }
         }
+        // While the picker is open a pasted image goes to the picker. Text is
+        // left alone, so the composer keeps working normally.
+        const onPaste = (event) => {
+          const items = event.clipboardData?.items
+          if (!items) return
+          for (const item of items) {
+            if (item.kind === 'file' && item.type.startsWith('image/')) {
+              const file = item.getAsFile()
+              if (file !== null) {
+                event.preventDefault()
+                event.stopPropagation()
+                readImageFile(file, setImage, (error) => patch({ error: error.message }))
+              }
+              return
+            }
+          }
+        }
         const onKey = (event) => {
           if (event.key === 'Escape') patch({ open: false })
         }
@@ -876,12 +900,14 @@ window.__ModuleLoader__.load({
         window.addEventListener('dragenter', onDragEnter, true)
         window.addEventListener('dragleave', onDragLeave, true)
         window.addEventListener('drop', onDrop, true)
+        window.addEventListener('paste', onPaste, true)
         document.addEventListener('keydown', onKey)
         return () => {
           window.removeEventListener('dragover', onDragOver, true)
           window.removeEventListener('dragenter', onDragEnter, true)
           window.removeEventListener('dragleave', onDragLeave, true)
           window.removeEventListener('drop', onDrop, true)
+          window.removeEventListener('paste', onPaste, true)
           document.removeEventListener('keydown', onKey)
           patch({ dragging: false })
         }
@@ -906,7 +932,7 @@ window.__ModuleLoader__.load({
         ),
         state.dragging ? h('div', { className: 'dshcp-dropmask' }, TEXT.dropHint) : null,
         h('div', { className: 'dshcp-body' },
-          h(Stage, { state }),
+          h(Stage, { state, onPickFile: () => inputRef.current?.click() }),
           h(Side, { state }),
         ),
         h('div', { className: 'dshcp-status' },
