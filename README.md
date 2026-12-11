@@ -2,6 +2,8 @@
 
 从截图里读**真实像素颜色**的 DeepSeek Harness 插件。给模型一双不会看走眼的眼睛：不是「这大概是浅蓝」，而是 `#C1EBFF`。
 
+![取色面板：图片、HEX/RGB/HSL、放大镜、区域与主色工具](docs/preview.png)
+
 > A DeepSeek Harness plugin that reads real pixel colors out of screenshots — for both the model (`pick_color` tool) and you (an eyedropper panel next to the composer).
 
 ## 为什么
