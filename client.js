@@ -80,7 +80,7 @@ window.__ModuleLoader__.load({
         }
 
     const CSS = `
-.dshcp-panel{position:relative;display:flex;flex-direction:column;gap:10px;width:100%;max-width:760px;margin:0 auto;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.dshcp-panel{position:relative;outline:none;display:flex;flex-direction:column;gap:10px;width:100%;max-width:760px;margin:0 auto;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.12)}
 .dshcp-panel[data-dragging=true]{outline:2px dashed #4F7CFF;outline-offset:-6px}
 .dshcp-head{display:flex;align-items:center;gap:8px}
 .dshcp-head-title{font-size:13px;font-weight:600}
@@ -135,18 +135,27 @@ window.__ModuleLoader__.load({
 
     /* ---------------------------------------------------------------- store */
 
-    const store = {
-      open: false,
-      image: null,
-      hover: null,
-      locked: null,
-      palette: [],
-      message: null,
-      error: null,
-      dragging: false,
-      screen: null,
+    // One store per window, not per module instance: a hot reload then keeps
+    // the previous panel's state and subscribers in agreement instead of
+    // leaving a stale component watching a store nobody updates.
+    const SHARED_KEY = '__dshColorPickerShared'
+    const shared = (typeof window !== 'undefined' && window[SHARED_KEY]) || {
+      store: {
+        open: false,
+        image: null,
+        hover: null,
+        locked: null,
+        palette: [],
+        message: null,
+        error: null,
+        dragging: false,
+        screen: null,
+      },
+      listeners: new Set(),
     }
-    const listeners = new Set()
+    if (typeof window !== 'undefined') window[SHARED_KEY] = shared
+    const store = shared.store
+    const listeners = shared.listeners
     function patch(next) {
       Object.assign(store, next)
       listeners.forEach((listener) => listener())
@@ -870,9 +879,27 @@ window.__ModuleLoader__.load({
 
       if (!state.open) return null
 
+      const onPanelPaste = (event) => {
+        const items = event.clipboardData?.items
+        if (!items) return
+        for (const item of items) {
+          if (item.type && item.type.startsWith('image/')) {
+            const file = item.getAsFile()
+            if (file) {
+              event.preventDefault()
+              event.stopPropagation()
+              readImageFile(file, setImage, (error) => patch({ error: error.message }))
+            }
+            return
+          }
+        }
+      }
+
       return h('div', {
         className: 'dshcp-panel',
         ref: panelRef,
+        tabIndex: -1,
+        onPaste: onPanelPaste,
         'data-dragging': state.dragging ? 'true' : 'false',
       },
         h('div', { className: 'dshcp-head' },
