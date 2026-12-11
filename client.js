@@ -103,9 +103,9 @@ window.__ModuleLoader__.load({
 .dshcp-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
 .dshcp-copyable{position:relative;cursor:copy;border-radius:4px;transition:color .12s ease}
 .dshcp-copyable:hover{color:#7ea2ff}
-.dshcp-toast{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:2px 7px;border-radius:5px;background:rgba(16,20,30,.96);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:10px;font-weight:400;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;animation:dshcp-rise .14s ease-out}
-.dshcp-toast::after{content:'';position:absolute;top:100%;left:50%;margin-left:-4px;border:4px solid transparent;border-top-color:rgba(16,20,30,.96)}
-@keyframes dshcp-rise{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
+.dshcp-toast{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:2px 7px;border-radius:5px;background:rgba(16,20,30,.96);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:10px;font-weight:400;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;animation:dshcp-rise .14s ease-out}
+.dshcp-toast::after{content:'';position:absolute;bottom:100%;left:50%;margin-left:-4px;border:4px solid transparent;border-bottom-color:rgba(16,20,30,.96)}
+@keyframes dshcp-rise{from{opacity:0;transform:translate(-50%,-4px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes dshcp-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 @keyframes dshcp-fade{from{opacity:0}to{opacity:1}}
 .dshcp-values code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
@@ -312,7 +312,7 @@ window.__ModuleLoader__.load({
       if (image === null) return []
       if (locked !== null && locked.kind === 'point') {
         const { r, g, b } = locked.color
-        return [{ r, g, b, share: 1, hex: toHex({ r, g, b }) }]
+        return [{ r, g, b, share: 1, hex: toHex(r, g, b) }]
       }
       const rect = locked !== null && locked.kind === 'region'
         ? { x: locked.x, y: locked.y, width: locked.width, height: locked.height }
