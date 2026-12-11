@@ -278,6 +278,13 @@ window.__ModuleLoader__.load({
 
     /* ---------------------------------------------------------------- image */
 
+    function setImage(loaded) {
+      if (store.image !== null && store.image.url) URL.revokeObjectURL(store.image.url)
+      patch({
+        image: loaded, cursor: null, color: null, region: null, palette: [], message: null, error: null,
+      })
+    }
+
     function readImageFile(file, onDone, onError) {
       const url = URL.createObjectURL(file)
       const image = new Image()
@@ -505,9 +512,7 @@ window.__ModuleLoader__.load({
       const onFiles = (files) => {
         const file = files && files[0]
         if (!file || !/^image\//.test(file.type)) return
-        readImageFile(file, (loaded) => {
-          patch({ image: loaded, cursor: null, color: null, region: null, palette: [], message: null, error: null })
-        }, (error) => patch({ error: error.message }))
+        readImageFile(file, setImage, (error) => patch({ error: error.message }))
       }
 
       return h('div', {
@@ -516,6 +521,7 @@ window.__ModuleLoader__.load({
         onDragLeave: () => setDropActive(false),
         onDrop: (event) => {
           event.preventDefault()
+          event.stopPropagation()
           setDropActive(false)
           onFiles(event.dataTransfer?.files)
         },
@@ -682,9 +688,7 @@ window.__ModuleLoader__.load({
               if (file) {
                 event.preventDefault()
                 event.stopPropagation()
-                readImageFile(file, (loaded) => {
-                  patch({ image: loaded, cursor: null, color: null, region: null, palette: [], message: null, error: null })
-                }, (error) => patch({ error: error.message }))
+                readImageFile(file, setImage, (error) => patch({ error: error.message }))
               }
               return
             }
@@ -712,9 +716,7 @@ window.__ModuleLoader__.load({
           setDropped(false)
           const file = event.dataTransfer?.files?.[0]
           if (!file || !/^image\//.test(file.type)) return
-          readImageFile(file, (loaded) => {
-            patch({ image: loaded, cursor: null, color: null, region: null, palette: [], message: null, error: null })
-          }, (error) => patch({ error: error.message }))
+          readImageFile(file, setImage, (error) => patch({ error: error.message }))
         },
       },
         h('div', { className: 'dshcp-head' },
@@ -743,9 +745,7 @@ window.__ModuleLoader__.load({
             onChange: (event) => {
               const file = event.target.files?.[0]
               if (file) {
-                readImageFile(file, (loaded) => {
-                  patch({ image: loaded, cursor: null, color: null, region: null, palette: [], message: null, error: null })
-                }, (error) => patch({ error: error.message }))
+                readImageFile(file, setImage, (error) => patch({ error: error.message }))
               }
               event.target.value = ''
             },
@@ -756,7 +756,7 @@ window.__ModuleLoader__.load({
           }, TEXT.pick),
           state.image === null ? null : h('button', {
             type: 'button', className: 'dshcp-btn', style: { flex: 'none', padding: '0 10px' },
-            onClick: () => patch({ image: null, cursor: null, color: null, region: null, palette: [], message: null, error: null }),
+            onClick: () => setImage(null),
           }, TEXT.reset),
         ),
       )
