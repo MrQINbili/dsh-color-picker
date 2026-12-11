@@ -10,11 +10,11 @@ window.__ModuleLoader__.load({
           open: '取色器',
           close: '关闭',
           title: '取色器',
-          hint: '把截图拖进来、粘贴（⌘V）或选择文件',
+          hint: '拖入截图、粘贴剪贴板或选择文件',
           hintActive: '移动预览 · 点击锁定 · 拖拽取区域平均',
           pick: '选择图片',
           emptyTitle: '还没有图片',
-          emptyBody: '拖入截图、按 ⌘V 粘贴，或点下方按钮。图片只在本机读取，不会上传。',
+          emptyBody: '拖入截图、点「粘贴剪贴板」，或选择文件。图片只在本机读取，不会上传。',
           extract: '提取主色',
           reset: '清空',
           copy: '复制',
@@ -37,16 +37,20 @@ window.__ModuleLoader__.load({
           screenHint: '吸取屏幕任意位置的颜色',
           screenUnsupported: '这个环境不支持屏幕取色，请把截图拖进面板',
           screenCancelled: '',
+          pasteClipboard: '粘贴剪贴板',
+          clipboardEmpty: '剪贴板里没有图片',
+          clipboardDenied: '读不到剪贴板，改用拖入或选择文件',
+          clipboardUnsupported: '这个环境读不了剪贴板',
         }
       : {
           open: 'Color picker',
           close: 'Close',
           title: 'Color picker',
-          hint: 'Drop a screenshot, paste (⌘V), or choose a file',
+          hint: 'Drop a screenshot, paste the clipboard, or choose a file',
           hintActive: 'Hover to preview · click to lock · drag to average',
           pick: 'Choose image',
           emptyTitle: 'No image yet',
-          emptyBody: 'Drop a screenshot, press ⌘V, or use the button below. The image is read locally and never uploaded.',
+          emptyBody: 'Drop a screenshot, paste the clipboard, or use the button below. The image is read locally and never uploaded.',
           extract: 'Extract palette',
           reset: 'Clear',
           copy: 'Copy',
@@ -69,6 +73,10 @@ window.__ModuleLoader__.load({
           screenHint: 'Pick a color anywhere on screen',
           screenUnsupported: 'Screen picking is unavailable here; drop a screenshot into the panel instead',
           screenCancelled: '',
+          pasteClipboard: '粘贴剪贴板',
+          clipboardEmpty: '剪贴板里没有图片',
+          clipboardDenied: '读不到剪贴板，改用拖入或选择文件',
+          clipboardUnsupported: '这个环境读不了剪贴板',
         }
 
     const CSS = `
@@ -323,6 +331,29 @@ window.__ModuleLoader__.load({
         onError(new Error(TEXT.decodeFailed))
       }
       image.src = url
+    }
+
+    async function pasteFromClipboard() {
+      const clipboard = navigator.clipboard
+      if (!clipboard || typeof clipboard.read !== 'function') {
+        patch({ error: TEXT.clipboardUnsupported })
+        return
+      }
+      try {
+        const entries = await clipboard.read()
+        for (const entry of entries) {
+          const type = entry.types.find((value) => value.startsWith('image/'))
+          if (type) {
+            const blob = await entry.getType(type)
+            const file = new File([blob], 'clipboard.png', { type })
+            readImageFile(file, setImage, (error) => patch({ error: error.message }))
+            return
+          }
+        }
+        patch({ message: TEXT.clipboardEmpty })
+      } catch {
+        patch({ error: TEXT.clipboardDenied })
+      }
     }
 
     /* --------------------------------------------------------------- pieces */
@@ -781,20 +812,24 @@ window.__ModuleLoader__.load({
             && event.clientY >= rect.top && event.clientY <= rect.bottom
         }
 
-        // The picker owns file drops while it is open: the composer's own drop
-        // target never sees them, so a screenshot lands in the picker only.
+        // Drops land in the picker only while the pointer is over it; anywhere
+        // else the composer keeps its own drop target, so neither path breaks.
         const onDragOver = (event) => {
           if (!isFileDrag(event)) return
+          if (!insidePanel(event)) {
+            if (store.dragging) patch({ dragging: false })
+            return
+          }
           event.preventDefault()
           event.stopPropagation()
-          const inside = insidePanel(event)
-          if (store.dragging !== inside) patch({ dragging: inside })
+          if (!store.dragging) patch({ dragging: true })
         }
         const onDragEnter = (event) => {
           if (!isFileDrag(event)) return
+          if (!insidePanel(event)) return
           event.preventDefault()
           event.stopPropagation()
-          if (insidePanel(event)) patch({ dragging: true })
+          if (!store.dragging) patch({ dragging: true })
         }
         const onDragLeave = (event) => {
           if (!isFileDrag(event)) return
@@ -802,28 +837,16 @@ window.__ModuleLoader__.load({
         }
         const onDrop = (event) => {
           if (!isFileDrag(event)) return
+          if (!insidePanel(event)) {
+            if (store.dragging) patch({ dragging: false })
+            return
+          }
           event.preventDefault()
           event.stopPropagation()
           patch({ dragging: false })
-          if (!insidePanel(event)) return
           const file = event.dataTransfer?.files?.[0]
           if (file && /^image\//.test(file.type)) {
             readImageFile(file, setImage, (error) => patch({ error: error.message }))
-          }
-        }
-        const onPaste = (event) => {
-          const items = event.clipboardData?.items
-          if (!items) return
-          for (const item of items) {
-            if (item.type && item.type.startsWith('image/')) {
-              const file = item.getAsFile()
-              if (file) {
-                event.preventDefault()
-                event.stopPropagation()
-                readImageFile(file, setImage, (error) => patch({ error: error.message }))
-              }
-              return
-            }
           }
         }
         const onKey = (event) => {
@@ -834,14 +857,12 @@ window.__ModuleLoader__.load({
         window.addEventListener('dragenter', onDragEnter, true)
         window.addEventListener('dragleave', onDragLeave, true)
         window.addEventListener('drop', onDrop, true)
-        document.addEventListener('paste', onPaste, true)
         document.addEventListener('keydown', onKey)
         return () => {
           window.removeEventListener('dragover', onDragOver, true)
           window.removeEventListener('dragenter', onDragEnter, true)
           window.removeEventListener('dragleave', onDragLeave, true)
           window.removeEventListener('drop', onDrop, true)
-          document.removeEventListener('paste', onPaste, true)
           document.removeEventListener('keydown', onKey)
           patch({ dragging: false })
         }
@@ -884,6 +905,10 @@ window.__ModuleLoader__.load({
               event.target.value = ''
             },
           }),
+          h('button', {
+            type: 'button', className: 'dshcp-btn', style: { flex: 'none', padding: '0 10px' },
+            onClick: () => { void pasteFromClipboard() },
+          }, TEXT.pasteClipboard),
           h('button', {
             type: 'button', className: 'dshcp-btn', style: { flex: 'none', padding: '0 10px' },
             onClick: () => inputRef.current?.click(),
