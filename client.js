@@ -11,68 +11,69 @@ window.__ModuleLoader__.load({
           close: '关闭',
           title: '取色器',
           hint: '把截图拖进来、粘贴（⌘V）或选择文件',
+          hintActive: '移动预览 · 点击锁定 · 拖拽取区域平均',
           pick: '选择图片',
           emptyTitle: '还没有图片',
           emptyBody: '拖入截图、按 ⌘V 粘贴，或点下方按钮。图片只在本机读取，不会上传。',
-          pixelMode: '像素',
-          regionMode: '区域',
-          palette: '主色',
-          addToPalette: '加入色板',
           extract: '提取主色',
           reset: '清空',
           copy: '复制',
           copied: '已复制',
-          copyAll: '复制全部',
           copyForModel: '复制给模型',
           position: '坐标',
           size: '尺寸',
           average: '平均',
-          median: '中位',
           spread: '色差',
-          pixelHint: '移动鼠标取色，点击锁定；数值就是真实像素值。',
-          regionHint: '按住拖出矩形，松开取该区域的平均色。',
+          lockedTag: '已锁定',
+          previewTag: '预览',
           paletteEmpty: '点「提取主色」看这张图的主要颜色',
           dropHint: '松开即读取',
           noPickYet: '移动到图片上',
-          sampling: '区域采样',
+          regionSample: '区域采样',
           regionTooSmall: '区域太小，换大一点的框',
           decodeFailed: '这张图读不出来',
+          dragHint: '拖到取色器里松开',
+          screenPick: '屏幕取色',
+          screenHint: '吸取屏幕任意位置的颜色',
+          screenUnsupported: '这个环境不支持屏幕取色，请把截图拖进面板',
+          screenCancelled: '',
         }
       : {
           open: 'Color picker',
           close: 'Close',
           title: 'Color picker',
           hint: 'Drop a screenshot, paste (⌘V), or choose a file',
+          hintActive: 'Hover to preview · click to lock · drag to average',
           pick: 'Choose image',
           emptyTitle: 'No image yet',
           emptyBody: 'Drop a screenshot, press ⌘V, or use the button below. The image is read locally and never uploaded.',
-          pixelMode: 'Pixel',
-          regionMode: 'Region',
-          palette: 'Palette',
-          addToPalette: 'Add swatch',
           extract: 'Extract palette',
           reset: 'Clear',
           copy: 'Copy',
           copied: 'Copied',
-          copyAll: 'Copy all',
           copyForModel: 'Copy for model',
           position: 'Position',
           size: 'Size',
           average: 'Mean',
-          median: 'Median',
           spread: 'Spread',
-          pixelHint: 'Move to sample, click to keep. These are real pixel values.',
-          regionHint: 'Drag a rectangle to average that area.',
+          lockedTag: 'Locked',
+          previewTag: 'Preview',
           paletteEmpty: 'Run “Extract palette” to see the dominant colors',
           dropHint: 'Release to read',
           noPickYet: 'Hover the image',
-          sampling: 'Region sample',
+          regionSample: 'Region sample',
           regionTooSmall: 'That region is too small',
           decodeFailed: 'This image could not be read',
+          dragHint: 'Drop it into the picker',
+          screenPick: 'Screen pick',
+          screenHint: 'Pick a color anywhere on screen',
+          screenUnsupported: 'Screen picking is unavailable here; drop a screenshot into the panel instead',
+          screenCancelled: '',
         }
 
     const CSS = `
-.dshcp-panel{display:flex;flex-direction:column;gap:10px;width:100%;max-width:760px;margin:0 auto;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.dshcp-panel{position:relative;display:flex;flex-direction:column;gap:10px;width:100%;max-width:760px;margin:0 auto;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.dshcp-panel[data-dragging=true]{outline:2px dashed #4F7CFF;outline-offset:-6px}
 .dshcp-head{display:flex;align-items:center;gap:8px}
 .dshcp-head-title{font-size:13px;font-weight:600}
 .dshcp-head-hint{flex:1;min-width:0;font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -80,10 +81,11 @@ window.__ModuleLoader__.load({
 .dshcp-icon-btn:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
 .dshcp-body{display:flex;gap:12px;align-items:stretch}
 .dshcp-stage{--cp-stage:260px;position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;height:var(--cp-stage);border-radius:10px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}
-.dshcp-stage.drop{outline:2px dashed var(--dsw-alias-label-secondary);outline-offset:-4px}
 .dshcp-frame{position:relative;display:inline-flex;max-width:100%;max-height:100%}
 .dshcp-img{display:block;max-width:100%;max-height:calc(var(--cp-stage) - 8px);width:auto;height:auto;cursor:crosshair;user-select:none;-webkit-user-drag:none}
 .dshcp-ghost{position:absolute;pointer-events:none;border:1px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35);background:rgba(79,124,255,.22)}
+.dshcp-ghost[data-locked=true]{background:rgba(79,124,255,.14);border-style:dashed}
+.dshcp-pin{position:absolute;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 0 3px rgba(79,124,255,.35)}
 .dshcp-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:var(--dsw-alias-label-secondary)}
 .dshcp-empty b{color:var(--dsw-alias-label-primary);font-weight:600;font-size:13px}
 .dshcp-empty span{font-size:12px;max-width:340px}
@@ -93,12 +95,12 @@ window.__ModuleLoader__.load({
 .dshcp-swatch-fill{width:100%;height:100%;border-radius:9px}
 .dshcp-hex{display:flex;align-items:center;gap:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:600;letter-spacing:.02em}
 .dshcp-hex small{font-size:11px;font-weight:400;color:var(--dsw-alias-label-secondary)}
+.dshcp-tag{display:inline-flex;align-items:center;gap:3px;padding:0 5px;height:15px;border-radius:999px;font-size:10px;font-weight:500;font-family:inherit}
+.dshcp-tag[data-kind=locked]{background:rgba(79,124,255,.18);color:#7ea2ff}
+.dshcp-tag[data-kind=preview]{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
 .dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px;color:var(--dsw-alias-label-secondary)}
 .dshcp-values code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
 .dshcp-mag{width:120px;height:120px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);image-rendering:pixelated;align-self:center}
-.dshcp-modes{display:flex;gap:2px;padding:2px;border-radius:8px;background:var(--dsw-alias-bg-layer-2)}
-.dshcp-mode{flex:1;height:26px;border:none;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);font-size:12px;cursor:pointer}
-.dshcp-mode[data-active=true]{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .dshcp-actions{display:flex;gap:6px}
 .dshcp-btn{flex:1;height:28px;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:12px;cursor:pointer;white-space:nowrap}
 .dshcp-btn:hover{background:var(--dsw-alias-bg-layer-2)}
@@ -110,11 +112,16 @@ window.__ModuleLoader__.load({
 .dshcp-muted{font-size:11px;color:var(--dsw-alias-label-secondary)}
 .dshcp-status{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dsw-alias-label-secondary);min-height:16px}
 .dshcp-error{color:var(--dsw-alias-state-error-primary)}
-.dshcp-foot{display:flex;align-items:center;gap:8px}
 .dshcp-spacer{flex:1}
 .dshcp-trigger{display:grid;place-items:center;width:32px;height:32px;flex:none;position:relative;z-index:1;border:none;border-radius:999px;background:#4F7CFF;color:#fff;cursor:pointer}
-.dshcp-trigger:hover{background:var(--dsw-alias-bg-layer-1)}
+.dshcp-trigger:hover{background:#6289ff}
 .dshcp-trigger[data-open=true]{background:#4F7CFF;color:#fff;box-shadow:0 0 0 3px rgba(79,124,255,.28)}
+.dshcp-screen{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;background:var(--dsw-alias-bg-layer-2)}
+.dshcp-screen .dshcp-swatch{width:26px;height:26px;border-radius:7px}
+.dshcp-screen .dshcp-hex{font-size:13px}
+.dshcp-screen-copy{flex:none;height:24px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:6px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:11px;cursor:pointer}
+.dshcp-screen-copy:hover{background:var(--dsw-alias-bg-layer-2)}
+.dshcp-dropmask{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:rgba(20,26,40,.72);color:#fff;font-size:12px;pointer-events:none;z-index:5}
 @media (max-width:720px){.dshcp-body{flex-direction:column}.dshcp-side{width:100%}.dshcp-stage{--cp-stage:200px}}
 `
 
@@ -123,13 +130,13 @@ window.__ModuleLoader__.load({
     const store = {
       open: false,
       image: null,
-      mode: 'pixel',
-      cursor: null,
-      color: null,
-      region: null,
+      hover: null,
+      locked: null,
       palette: [],
       message: null,
       error: null,
+      dragging: false,
+      screen: null,
     }
     const listeners = new Set()
     function patch(next) {
@@ -142,10 +149,7 @@ window.__ModuleLoader__.load({
     }
     function useStore() {
       const [, bump] = React.useState(0)
-      React.useEffect(() => {
-        const off = subscribe(() => bump((value) => value + 1))
-        return off
-      }, [])
+      React.useEffect(() => subscribe(() => bump((value) => value + 1)), [])
       return store
     }
 
@@ -281,7 +285,12 @@ window.__ModuleLoader__.load({
     function setImage(loaded) {
       if (store.image !== null && store.image.url) URL.revokeObjectURL(store.image.url)
       patch({
-        image: loaded, cursor: null, color: null, region: null, palette: [], message: null, error: null,
+        image: loaded,
+        hover: null,
+        locked: null,
+        palette: [],
+        message: null,
+        error: null,
       })
     }
 
@@ -329,6 +338,17 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function IconCrosshair() {
+      return h('svg', {
+        viewBox: '0 0 16 16', width: 16, height: 16,
+        fill: 'none', stroke: 'currentColor', strokeWidth: 1.3,
+        strokeLinecap: 'round', 'aria-hidden': true,
+      },
+        h('circle', { cx: 8, cy: 8, r: 3.4 }),
+        h('path', { d: 'M8 1v2.6M8 12.4V15M1 8h2.6M12.4 8H15' }),
+      )
+    }
+
     function IconClose() {
       return h('svg', { viewBox: '0 0 16 16', width: 14, height: 14, fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round', 'aria-hidden': true },
         h('path', { d: 'M4 4l8 8M12 4l-8 8' }),
@@ -341,6 +361,30 @@ window.__ModuleLoader__.load({
         return true
       } catch {
         return false
+      }
+    }
+
+    async function pickFromScreen() {
+      if (typeof window.EyeDropper !== 'function') {
+        patch({ open: true, error: TEXT.screenUnsupported })
+        return
+      }
+      patch({ open: true, error: null })
+      try {
+        const result = await new window.EyeDropper().open()
+        const hex = String(result.sRGBHex || '').toUpperCase()
+        if (!/^#[0-9A-F]{6}$/.test(hex)) return
+        patch({
+          screen: {
+            hex,
+            r: parseInt(hex.slice(1, 3), 16),
+            g: parseInt(hex.slice(3, 5), 16),
+            b: parseInt(hex.slice(5, 7), 16),
+          },
+          error: null,
+        })
+      } catch {
+        // Dismissing the system loupe with Escape is not a failure.
       }
     }
 
@@ -359,6 +403,17 @@ window.__ModuleLoader__.load({
       }, h(IconPipette))
     }
 
+    function ScreenTrigger() {
+      return h('button', {
+        type: 'button',
+        className: 'dshcp-trigger',
+        style: { background: 'transparent', color: 'var(--dsw-alias-label-primary)', boxShadow: 'inset 0 0 0 1px var(--dsw-alias-border-l2)' },
+        title: TEXT.screenHint,
+        'aria-label': TEXT.screenHint,
+        onClick: () => { void pickFromScreen() },
+      }, h(IconCrosshair))
+    }
+
     /* ---------------------------------------------------------------- panel */
 
     function Magnifier({ image, point }) {
@@ -372,7 +427,7 @@ window.__ModuleLoader__.load({
         if (image === null || point === null) return
         const span = 15
         const half = Math.floor(span / 2)
-        context.fillStyle = 'rgba(127,127,127,0.25)'
+        context.fillStyle = 'rgba(127,127,127,0.22)'
         context.fillRect(0, 0, canvas.width, canvas.height)
         context.drawImage(
           image.source,
@@ -380,7 +435,7 @@ window.__ModuleLoader__.load({
           0, 0, canvas.width, canvas.height,
         )
         const cell = canvas.width / span
-        context.strokeStyle = 'rgba(255,255,255,0.35)'
+        context.strokeStyle = 'rgba(255,255,255,0.32)'
         context.lineWidth = 1
         for (let i = 1; i < span; i += 1) {
           context.beginPath()
@@ -404,11 +459,10 @@ window.__ModuleLoader__.load({
 
     function Stage({ state }) {
       const image = state.image
-      const [dropActive, setDropActive] = React.useState(false)
-      const imageRef = React.useRef(null)
-      const dragStart = React.useRef(null)
-      const handlers = React.useRef({ move: null, up: null })
       const [ghost, setGhost] = React.useState(null)
+      const imageRef = React.useRef(null)
+      const dragRef = React.useRef(null)
+      const handlers = React.useRef({ move: null, up: null })
 
       const toPixel = React.useCallback((event) => {
         const element = imageRef.current
@@ -425,21 +479,21 @@ window.__ModuleLoader__.load({
         if (image === null) return
         const point = toPixel(event)
         if (point === null) return
-        const color = pixelAt(image, point.x, point.y)
-        patch({ cursor: point, color })
-        if (dragStart.current !== null) {
-          const start = dragStart.current
-          setGhost({
-            left: Math.min(start.x, point.x), top: Math.min(start.y, point.y),
-            width: Math.abs(point.x - start.x) + 1, height: Math.abs(point.y - start.y) + 1,
-          })
+        const drag = dragRef.current
+        if (drag !== null) {
+          const start = drag.start
+          if (Math.abs(point.x - start.x) > 1 || Math.abs(point.y - start.y) > 1) drag.moved = true
+          if (drag.moved) {
+            setGhost({
+              left: Math.min(start.x, point.x), top: Math.min(start.y, point.y),
+              width: Math.abs(point.x - start.x) + 1, height: Math.abs(point.y - start.y) + 1,
+            })
+          }
+          return
         }
-      }
-
-      const onLeave = () => {
-        if (dragStart.current === null) {
-          patch({ cursor: null })
-          setGhost(null)
+        // Hover only previews while nothing is locked.
+        if (state.locked === null) {
+          patch({ hover: { x: point.x, y: point.y, color: pixelAt(image, point.x, point.y) } })
         }
       }
 
@@ -448,26 +502,26 @@ window.__ModuleLoader__.load({
         const point = toPixel(event)
         if (point === null) return
         event.preventDefault()
-        if (state.mode === 'region') {
-          dragStart.current = point
-          setGhost({ left: point.x, top: point.y, width: 1, height: 1 })
-        }
+        dragRef.current = { start: point, moved: false }
+        setGhost(null)
       }
 
       const onUp = (event) => {
         if (image === null) return
         const point = toPixel(event)
         if (point === null) return
-        if (state.mode === 'region' && dragStart.current !== null) {
-          const start = dragStart.current
-          dragStart.current = null
+        const drag = dragRef.current
+        dragRef.current = null
+        setGhost(null)
+        if (drag === null) return
+
+        if (drag.moved) {
           const rect = {
-            x: Math.min(start.x, point.x),
-            y: Math.min(start.y, point.y),
-            width: Math.abs(point.x - start.x) + 1,
-            height: Math.abs(point.y - start.y) + 1,
+            x: Math.min(drag.start.x, point.x),
+            y: Math.min(drag.start.y, point.y),
+            width: Math.abs(point.x - drag.start.x) + 1,
+            height: Math.abs(point.y - drag.start.y) + 1,
           }
-          setGhost(null)
           if (rect.width < 2 || rect.height < 2) {
             patch({ message: TEXT.regionTooSmall })
             return
@@ -478,23 +532,31 @@ window.__ModuleLoader__.load({
             return
           }
           patch({
-            region: { ...rect, ...stats },
-            color: { ...stats.mean, x: rect.x, y: rect.y },
-            cursor: { x: rect.x + Math.floor(rect.width / 2), y: rect.y + Math.floor(rect.height / 2) },
-            message: `${TEXT.sampling} ${rect.width}×${rect.height}`,
+            locked: { kind: 'region', ...rect, color: stats.mean, stats },
+            hover: null,
+            message: `${TEXT.regionSample} ${rect.width}×${rect.height}`,
           })
           return
         }
-        const color = pixelAt(image, point.x, point.y)
-        patch({ color, cursor: point, message: null })
+
+        patch({
+          locked: { kind: 'point', x: point.x, y: point.y, color: pixelAt(image, point.x, point.y) },
+          hover: null,
+          message: null,
+        })
+      }
+
+      const onLeave = () => {
+        if (dragRef.current !== null) return
+        if (state.locked === null) patch({ hover: null })
       }
 
       React.useEffect(() => {
         const onWindowMove = (event) => {
-          if (dragStart.current !== null) handlers.current.move?.(event)
+          if (dragRef.current !== null) handlers.current.move?.(event)
         }
         const onWindowUp = (event) => {
-          if (dragStart.current !== null) handlers.current.up?.(event)
+          if (dragRef.current !== null) handlers.current.up?.(event)
         }
         window.addEventListener('pointermove', onWindowMove)
         window.addEventListener('pointerup', onWindowUp)
@@ -509,28 +571,16 @@ window.__ModuleLoader__.load({
       handlers.current.move = onMove
       handlers.current.up = onUp
 
-      const onFiles = (files) => {
-        const file = files && files[0]
-        if (!file || !/^image\//.test(file.type)) return
-        readImageFile(file, setImage, (error) => patch({ error: error.message }))
-      }
+      const lockedRect = state.locked !== null && state.locked.kind === 'region' ? state.locked : null
+      const lockedPoint = state.locked !== null && state.locked.kind === 'point' ? state.locked : null
+      const shownRect = ghost !== null ? { ...ghost, locked: false } : lockedRect === null ? null : { ...lockedRect, locked: true }
 
-      return h('div', {
-        className: `dshcp-stage${dropActive ? ' drop' : ''}`,
-        onDragOver: (event) => { event.preventDefault(); setDropActive(true) },
-        onDragLeave: () => setDropActive(false),
-        onDrop: (event) => {
-          event.preventDefault()
-          event.stopPropagation()
-          setDropActive(false)
-          onFiles(event.dataTransfer?.files)
-        },
-      },
+      return h('div', { className: 'dshcp-stage' },
         image === null
           ? h('div', { className: 'dshcp-empty' },
               h(IconPipette, { size: 22 }),
               h('b', null, TEXT.emptyTitle),
-              h('span', null, dropActive ? TEXT.dropHint : TEXT.emptyBody),
+              h('span', null, state.dragging ? TEXT.dropHint : TEXT.emptyBody),
             )
           : h('div', { className: 'dshcp-frame' },
               h('img', {
@@ -545,14 +595,23 @@ window.__ModuleLoader__.load({
                 onPointerUp: onUp,
                 onPointerLeave: onLeave,
               }),
-              ghost === null ? null : h('div', {
+              shownRect === null ? null : h('div', {
                 key: 'ghost',
                 className: 'dshcp-ghost',
+                'data-locked': shownRect.locked ? 'true' : 'false',
                 style: {
-                  left: `${(ghost.left / image.width) * 100}%`,
-                  top: `${(ghost.top / image.height) * 100}%`,
-                  width: `${(ghost.width / image.width) * 100}%`,
-                  height: `${(ghost.height / image.height) * 100}%`,
+                  left: `${(shownRect.left / image.width) * 100}%`,
+                  top: `${(shownRect.top / image.height) * 100}%`,
+                  width: `${(shownRect.width / image.width) * 100}%`,
+                  height: `${(shownRect.height / image.height) * 100}%`,
+                },
+              }),
+              lockedPoint === null ? null : h('div', {
+                key: 'pin',
+                className: 'dshcp-pin',
+                style: {
+                  left: `${((lockedPoint.x + 0.5) / image.width) * 100}%`,
+                  top: `${((lockedPoint.y + 0.5) / image.height) * 100}%`,
                 },
               }),
             ),
@@ -560,7 +619,10 @@ window.__ModuleLoader__.load({
     }
 
     function Side({ state }) {
-      const color = state.color
+      const locked = state.locked
+      const hovered = state.hover
+      const shown = locked !== null ? locked : hovered
+      const color = shown === null ? null : shown.color
       const [copied, setCopied] = React.useState(null)
 
       const flash = (label) => {
@@ -581,7 +643,37 @@ window.__ModuleLoader__.load({
             hsl: hslText(color.r, color.g, color.b),
           }
 
+      const isRegion = locked !== null && locked.kind === 'region'
+      const position = locked !== null
+        ? { x: locked.x, y: locked.y }
+        : hovered === null ? null : { x: hovered.x, y: hovered.y }
+      const magnifyAt = locked !== null
+        ? isRegion
+          ? { x: locked.x + Math.floor(locked.width / 2), y: locked.y + Math.floor(locked.height / 2) }
+          : { x: locked.x, y: locked.y }
+        : hovered === null ? null : { x: hovered.x, y: hovered.y }
+
+      const tag = locked !== null
+        ? h('span', { className: 'dshcp-tag', 'data-kind': 'locked' }, TEXT.lockedTag)
+        : hovered !== null
+          ? h('span', { className: 'dshcp-tag', 'data-kind': 'preview' }, TEXT.previewTag)
+          : null
+
       return h('div', { className: 'dshcp-side' },
+        state.screen === null ? null : h('div', { className: 'dshcp-screen' },
+          h('div', { className: 'dshcp-swatch' },
+            h('div', { className: 'dshcp-swatch-fill', style: { background: state.screen.hex } }),
+          ),
+          h('div', { style: { minWidth: 0, flex: 1 } },
+            h('div', { className: 'dshcp-hex' }, state.screen.hex),
+            h('div', { className: 'dshcp-muted' }, TEXT.screenPick),
+          ),
+          h('button', {
+            type: 'button',
+            className: 'dshcp-screen-copy',
+            onClick: () => copy(state.screen.hex, TEXT.copied),
+          }, copied === TEXT.copied ? TEXT.copied : TEXT.copy),
+        ),
         h('div', { className: 'dshcp-swatch-row' },
           h('div', { className: 'dshcp-swatch' },
             h('div', {
@@ -593,24 +685,27 @@ window.__ModuleLoader__.load({
             h('div', { className: 'dshcp-hex' },
               values === null ? h('small', null, TEXT.noPickYet) : values.hex,
             ),
-            values === null ? null : h('div', { className: 'dshcp-muted' }, state.region === null ? TEXT.pixelMode : TEXT.average),
+            h('div', { className: 'dshcp-muted', style: { display: 'flex', alignItems: 'center', gap: 6 } },
+              tag,
+              values === null ? null : h('span', null, isRegion ? TEXT.average : TEXT.position),
+            ),
           ),
         ),
         values === null ? null : h('div', { className: 'dshcp-values' },
           h('span', null, 'RGB'), h('code', null, values.rgb),
           h('span', null, 'HSL'), h('code', null, values.hsl),
-          state.cursor === null ? null : [
+          position === null ? null : [
             h('span', { key: 'p' }, TEXT.position),
-            h('code', { key: 'v' }, `${state.cursor.x}, ${state.cursor.y}`),
+            h('code', { key: 'v' }, `${position.x}, ${position.y}`),
           ],
-          state.region === null ? null : [
+          locked === null || !isRegion ? null : [
             h('span', { key: 'r' }, TEXT.size),
-            h('code', { key: 'rv' }, `${state.region.width}×${state.region.height}`),
+            h('code', { key: 'rv' }, `${locked.width}×${locked.height}`),
             h('span', { key: 's' }, TEXT.spread),
-            h('code', { key: 'sv' }, `${state.region.spread}`),
+            h('code', { key: 'sv' }, `${locked.stats.spread}`),
           ],
         ),
-        h(Magnifier, { image: state.image, point: state.cursor }),
+        h(Magnifier, { image: state.image, point: magnifyAt }),
         h('div', { className: 'dshcp-actions' },
           h('button', {
             type: 'button',
@@ -626,28 +721,19 @@ window.__ModuleLoader__.load({
             className: 'dshcp-btn',
             disabled: values === null,
             onClick: () => {
-              if (values === null || state.image === null) return
-              const point = state.cursor
-              const suffix = state.region === null
-                ? `${values.hex} · ${values.rgb} · ${values.hsl}${point === null ? '' : ` · at (${point.x}, ${point.y})`}`
-                : `${values.hex} · ${values.rgb} · region ${state.region.width}×${state.region.height} at (${state.region.x}, ${state.region.y})`
+              if (values === null) return
+              const suffix = locked !== null && locked.kind === 'region'
+                ? `${values.hex} · ${values.rgb} · region ${locked.width}×${locked.height} at (${locked.x}, ${locked.y})`
+                : `${values.hex} · ${values.rgb} · ${values.hsl}${position === null ? '' : ` · at (${position.x}, ${position.y})`}`
               copy(`${TEXT.title}: ${suffix}`, TEXT.copyForModel)
             },
           }, copied === TEXT.copyForModel ? TEXT.copied : TEXT.copyForModel),
         ),
-        h('div', { className: 'dshcp-modes', role: 'tablist' },
-          [['pixel', TEXT.pixelMode], ['region', TEXT.regionMode]].map(([key, label]) => h('button', {
-            key,
-            type: 'button',
-            role: 'tab',
-            className: 'dshcp-mode',
-            'data-active': state.mode === key ? 'true' : 'false',
-            'aria-selected': state.mode === key,
-            onClick: () => patch({ mode: key, region: null, message: null }),
-          }, label)),
+        h('div', { className: 'dshcp-actions' },
           h('button', {
             type: 'button',
-            className: 'dshcp-mode',
+            className: 'dshcp-btn',
+            disabled: state.image === null,
             onClick: () => {
               if (state.image === null) return
               const list = dominant(state.image, { x: 0, y: 0, width: state.image.width, height: state.image.height }, 8)
@@ -674,11 +760,57 @@ window.__ModuleLoader__.load({
 
     function Panel() {
       const state = useStore()
-      const [dropped, setDropped] = React.useState(false)
       const inputRef = React.useRef(null)
+      const panelRef = React.useRef(null)
 
       React.useEffect(() => {
         if (!state.open) return undefined
+
+        const isFileDrag = (event) => {
+          const types = event.dataTransfer?.types
+          if (!types) return false
+          for (const type of types) if (type === 'Files') return true
+          return false
+        }
+
+        const insidePanel = (event) => {
+          const element = panelRef.current
+          if (element === null) return false
+          const rect = element.getBoundingClientRect()
+          return event.clientX >= rect.left && event.clientX <= rect.right
+            && event.clientY >= rect.top && event.clientY <= rect.bottom
+        }
+
+        // The picker owns file drops while it is open: the composer's own drop
+        // target never sees them, so a screenshot lands in the picker only.
+        const onDragOver = (event) => {
+          if (!isFileDrag(event)) return
+          event.preventDefault()
+          event.stopPropagation()
+          const inside = insidePanel(event)
+          if (store.dragging !== inside) patch({ dragging: inside })
+        }
+        const onDragEnter = (event) => {
+          if (!isFileDrag(event)) return
+          event.preventDefault()
+          event.stopPropagation()
+          if (insidePanel(event)) patch({ dragging: true })
+        }
+        const onDragLeave = (event) => {
+          if (!isFileDrag(event)) return
+          if (event.relatedTarget === null) patch({ dragging: false })
+        }
+        const onDrop = (event) => {
+          if (!isFileDrag(event)) return
+          event.preventDefault()
+          event.stopPropagation()
+          patch({ dragging: false })
+          if (!insidePanel(event)) return
+          const file = event.dataTransfer?.files?.[0]
+          if (file && /^image\//.test(file.type)) {
+            readImageFile(file, setImage, (error) => patch({ error: error.message }))
+          }
+        }
         const onPaste = (event) => {
           const items = event.clipboardData?.items
           if (!items) return
@@ -697,11 +829,21 @@ window.__ModuleLoader__.load({
         const onKey = (event) => {
           if (event.key === 'Escape') patch({ open: false })
         }
+
+        window.addEventListener('dragover', onDragOver, true)
+        window.addEventListener('dragenter', onDragEnter, true)
+        window.addEventListener('dragleave', onDragLeave, true)
+        window.addEventListener('drop', onDrop, true)
         document.addEventListener('paste', onPaste, true)
         document.addEventListener('keydown', onKey)
         return () => {
-          document.removeEventListener('paste', onPaste)
+          window.removeEventListener('dragover', onDragOver, true)
+          window.removeEventListener('dragenter', onDragEnter, true)
+          window.removeEventListener('dragleave', onDragLeave, true)
+          window.removeEventListener('drop', onDrop, true)
+          document.removeEventListener('paste', onPaste, true)
           document.removeEventListener('keydown', onKey)
+          patch({ dragging: false })
         }
       }, [state.open])
 
@@ -709,25 +851,19 @@ window.__ModuleLoader__.load({
 
       return h('div', {
         className: 'dshcp-panel',
-        onDragOver: (event) => { event.preventDefault(); setDropped(true) },
-        onDragLeave: () => setDropped(false),
-        onDrop: (event) => {
-          event.preventDefault()
-          setDropped(false)
-          const file = event.dataTransfer?.files?.[0]
-          if (!file || !/^image\//.test(file.type)) return
-          readImageFile(file, setImage, (error) => patch({ error: error.message }))
-        },
+        ref: panelRef,
+        'data-dragging': state.dragging ? 'true' : 'false',
       },
         h('div', { className: 'dshcp-head' },
           h(IconPipette, { size: 15 }),
           h('span', { className: 'dshcp-head-title' }, TEXT.title),
-          h('span', { className: 'dshcp-head-hint' }, dropped ? TEXT.dropHint : TEXT.hint),
+          h('span', { className: 'dshcp-head-hint' }, state.dragging ? TEXT.dragHint : state.image === null ? TEXT.hint : TEXT.hintActive),
           h('button', {
             type: 'button', className: 'dshcp-icon-btn', 'aria-label': TEXT.close, title: TEXT.close,
             onClick: () => patch({ open: false }),
           }, h(IconClose)),
         ),
+        state.dragging ? h('div', { className: 'dshcp-dropmask' }, TEXT.dropHint) : null,
         h('div', { className: 'dshcp-body' },
           h(Stage, { state }),
           h(Side, { state }),
@@ -744,9 +880,7 @@ window.__ModuleLoader__.load({
             ref: inputRef, type: 'file', accept: 'image/*', hidden: true,
             onChange: (event) => {
               const file = event.target.files?.[0]
-              if (file) {
-                readImageFile(file, setImage, (error) => patch({ error: error.message }))
-              }
+              if (file) readImageFile(file, setImage, (error) => patch({ error: error.message }))
               event.target.value = ''
             },
           }),
@@ -774,12 +908,25 @@ window.__ModuleLoader__.load({
           document.head.appendChild(element)
           return () => element.remove()
         }, 'color-picker styles')
-        ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
-          name: 'conversation.input.left',
-          id: 'color-picker-trigger',
-          order: 40,
-          label: TEXT.open,
-        }, Trigger))
+
+        ctx.slots.inject('conversation.input.left', () => {
+          const disposeTrigger = ctx.slots.register({
+            name: 'conversation.input.left',
+            id: 'color-picker-trigger',
+            order: 40,
+            label: TEXT.open,
+          }, Trigger)
+          const disposeScreen = ctx.slots.register({
+            name: 'conversation.input.left',
+            id: 'color-picker-screen',
+            order: 41,
+            label: TEXT.screenHint,
+          }, ScreenTrigger)
+          return () => {
+            disposeTrigger()
+            disposeScreen()
+          }
+        })
         ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
           name: 'conversation.input.dock',
           id: 'color-picker-panel',
