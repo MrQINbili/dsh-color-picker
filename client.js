@@ -37,10 +37,6 @@ window.__ModuleLoader__.load({
           screenHint: '吸取屏幕任意位置的颜色',
           screenUnsupported: '这个环境不支持屏幕取色，请把截图拖进面板',
           screenCancelled: '',
-          pasteClipboard: '粘贴剪贴板',
-          clipboardEmpty: '剪贴板里没有图片',
-          clipboardDenied: '读不到剪贴板，改用拖入或选择文件',
-          clipboardUnsupported: '这个环境读不了剪贴板',
         }
       : {
           open: 'Color picker',
@@ -73,10 +69,6 @@ window.__ModuleLoader__.load({
           screenHint: 'Pick a color anywhere on screen',
           screenUnsupported: 'Screen picking is unavailable here; drop a screenshot into the panel instead',
           screenCancelled: '',
-          pasteClipboard: '粘贴剪贴板',
-          clipboardEmpty: '剪贴板里没有图片',
-          clipboardDenied: '读不到剪贴板，改用拖入或选择文件',
-          clipboardUnsupported: '这个环境读不了剪贴板',
         }
 
     const CSS = `
@@ -115,9 +107,9 @@ window.__ModuleLoader__.load({
 .dshcp-btn:hover{background:var(--dsw-alias-bg-layer-2)}
 .dshcp-btn:disabled{opacity:.5;cursor:default}
 .dshcp-btn.primary{background:var(--dsw-alias-label-primary);border-color:transparent;color:var(--dsw-alias-bg-base);font-weight:600}
-.dshcp-palette{display:flex;flex-wrap:wrap;gap:6px;max-height:84px;overflow:auto}
-.dshcp-chip{display:flex;align-items:center;gap:5px;padding:3px 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-2);font-size:11px;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.dshcp-chip i{width:10px;height:10px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.18)}
+.dshcp-palette{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+.dshcp-chip{display:flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-2);font-size:11px;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.dshcp-chip i{width:8px;height:8px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.18)}
 .dshcp-muted{font-size:11px;color:var(--dsw-alias-label-secondary)}
 .dshcp-status{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dsw-alias-label-secondary);min-height:16px}
 .dshcp-error{color:var(--dsw-alias-state-error-primary)}
@@ -130,6 +122,9 @@ window.__ModuleLoader__.load({
 .dshcp-screen .dshcp-hex{font-size:13px}
 .dshcp-screen-copy{flex:none;height:24px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:6px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:11px;cursor:pointer}
 .dshcp-screen-copy:hover{background:var(--dsw-alias-bg-layer-2)}
+.dshcp-stage-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
+.dshcp-stage-tool{height:22px;padding:0 8px;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px)}
+.dshcp-stage-tool:hover{background:rgba(18,22,33,.95)}
 .dshcp-dropmask{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:rgba(20,26,40,.72);color:#fff;font-size:12px;pointer-events:none;z-index:5}
 @media (max-width:720px){.dshcp-body{flex-direction:column}.dshcp-side{width:100%}.dshcp-stage{--cp-stage:200px}}
 `
@@ -147,6 +142,7 @@ window.__ModuleLoader__.load({
         hover: null,
         locked: null,
         palette: [],
+        paletteScope: null,
         message: null,
         error: null,
         dragging: false,
@@ -263,9 +259,12 @@ window.__ModuleLoader__.load({
     function dominant(image, rect, count) {
       const { data } = image.pixels
       const buckets = new Map()
+      // A full-screen screenshot is a few million pixels; sampling every other
+      // pixel keeps the automatic refresh instant without changing the ranking.
+      const stride = rect.width * rect.height > 400_000 ? 2 : 1
       let total = 0
-      for (let y = rect.y; y < rect.y + rect.height; y += 1) {
-        for (let x = rect.x; x < rect.x + rect.width; x += 1) {
+      for (let y = rect.y; y < rect.y + rect.height; y += stride) {
+        for (let x = rect.x; x < rect.x + rect.width; x += stride) {
           const offset = (y * image.width + x) * 4
           if (data[offset + 3] === 0) continue
           const r = data[offset]
@@ -298,6 +297,18 @@ window.__ModuleLoader__.load({
         .slice(0, count)
     }
 
+    /** Dominant colors for what is locked: a region, or the whole image. */
+    function computePalette(image, locked, count = 8) {
+      if (image === null) return []
+      const rect = locked !== null && locked.kind === 'region'
+        ? { x: locked.x, y: locked.y, width: locked.width, height: locked.height }
+        : { x: 0, y: 0, width: image.width, height: image.height }
+      return dominant(image, rect, count).map((entry) => ({
+        ...entry,
+        hex: toHex(entry.r, entry.g, entry.b),
+      }))
+    }
+
     /* ---------------------------------------------------------------- image */
 
     function setImage(loaded) {
@@ -306,7 +317,8 @@ window.__ModuleLoader__.load({
         image: loaded,
         hover: null,
         locked: null,
-        palette: [],
+        palette: loaded === null ? [] : computePalette(loaded, null),
+        paletteScope: loaded === null ? null : TEXT.paletteScopeAll,
         message: null,
         error: null,
       })
@@ -341,29 +353,6 @@ window.__ModuleLoader__.load({
         onError(new Error(TEXT.decodeFailed))
       }
       image.src = url
-    }
-
-    async function pasteFromClipboard() {
-      const clipboard = navigator.clipboard
-      if (!clipboard || typeof clipboard.read !== 'function') {
-        patch({ error: TEXT.clipboardUnsupported })
-        return
-      }
-      try {
-        const entries = await clipboard.read()
-        for (const entry of entries) {
-          const type = entry.types.find((value) => value.startsWith('image/'))
-          if (type) {
-            const blob = await entry.getType(type)
-            const file = new File([blob], 'clipboard.png', { type })
-            readImageFile(file, setImage, (error) => patch({ error: error.message }))
-            return
-          }
-        }
-        patch({ message: TEXT.clipboardEmpty })
-      } catch {
-        patch({ error: TEXT.clipboardDenied })
-      }
     }
 
     /* --------------------------------------------------------------- pieces */
@@ -503,7 +492,7 @@ window.__ModuleLoader__.load({
       return h('canvas', { ref, className: 'dshcp-mag', width: 120, height: 120 })
     }
 
-    function Stage({ state, onPickFile }) {
+    function Stage({ state, onPickFile, onClear }) {
       const image = state.image
       const [ghost, setGhost] = React.useState(null)
       const imageRef = React.useRef(null)
@@ -582,9 +571,12 @@ window.__ModuleLoader__.load({
           return
         }
 
+        const lockedPoint = { kind: 'point', x: point.x, y: point.y, color: pixelAt(image, point.x, point.y) }
         patch({
-          locked: { kind: 'point', x: point.x, y: point.y, color: pixelAt(image, point.x, point.y) },
+          locked: lockedPoint,
           hover: null,
+          palette: computePalette(image, lockedPoint),
+          paletteScope: TEXT.paletteScopeAll,
           message: null,
         })
       }
@@ -632,39 +624,55 @@ window.__ModuleLoader__.load({
               h('b', null, TEXT.emptyTitle),
               h('span', null, state.dragging ? TEXT.dropHint : TEXT.emptyBody),
             )
-          : h('div', { className: 'dshcp-frame' },
-              h('img', {
-                key: 'img',
-                ref: imageRef,
-                src: image.url,
-                alt: image.name,
-                className: 'dshcp-img',
-                draggable: false,
-                onPointerMove: onMove,
-                onPointerDown: onDown,
-                onPointerUp: onUp,
-                onPointerLeave: onLeave,
-              }),
-              shownRect === null ? null : h('div', {
-                key: 'ghost',
-                className: 'dshcp-ghost',
-                'data-locked': shownRect.locked ? 'true' : 'false',
-                style: {
-                  left: `${(shownRect.left / image.width) * 100}%`,
-                  top: `${(shownRect.top / image.height) * 100}%`,
-                  width: `${(shownRect.width / image.width) * 100}%`,
-                  height: `${(shownRect.height / image.height) * 100}%`,
-                },
-              }),
-              lockedPoint === null ? null : h('div', {
-                key: 'pin',
-                className: 'dshcp-pin',
-                style: {
-                  left: `${((lockedPoint.x + 0.5) / image.width) * 100}%`,
-                  top: `${((lockedPoint.y + 0.5) / image.height) * 100}%`,
-                },
-              }),
-            ),
+          : [
+              h('div', { key: 'frame', className: 'dshcp-frame' },
+                h('img', {
+                  key: 'img',
+                  ref: imageRef,
+                  src: image.url,
+                  alt: image.name,
+                  className: 'dshcp-img',
+                  draggable: false,
+                  onPointerMove: onMove,
+                  onPointerDown: onDown,
+                  onPointerUp: onUp,
+                  onPointerLeave: onLeave,
+                }),
+                shownRect === null ? null : h('div', {
+                  key: 'ghost',
+                  className: 'dshcp-ghost',
+                  'data-locked': shownRect.locked ? 'true' : 'false',
+                  style: {
+                    left: `${(shownRect.left / image.width) * 100}%`,
+                    top: `${(shownRect.top / image.height) * 100}%`,
+                    width: `${(shownRect.width / image.width) * 100}%`,
+                    height: `${(shownRect.height / image.height) * 100}%`,
+                  },
+                }),
+                lockedPoint === null ? null : h('div', {
+                  key: 'pin',
+                  className: 'dshcp-pin',
+                  style: {
+                    left: `${((lockedPoint.x + 0.5) / image.width) * 100}%`,
+                    top: `${((lockedPoint.y + 0.5) / image.height) * 100}%`,
+                  },
+                }),
+              ),
+              h('div', { key: 'tools', className: 'dshcp-stage-tools' },
+                h('button', {
+                  type: 'button',
+                  className: 'dshcp-stage-tool',
+                  onMouseDown: keepFocus,
+                  onClick: () => onPickFile?.(),
+                }, TEXT.changeImage),
+                h('button', {
+                  type: 'button',
+                  className: 'dshcp-stage-tool',
+                  onMouseDown: keepFocus,
+                  onClick: () => onClear?.(),
+                }, TEXT.reset),
+              ),
+            ],
       )
     }
 
@@ -789,14 +797,22 @@ window.__ModuleLoader__.load({
             onMouseDown: keepFocus,
             onClick: () => {
               if (state.image === null) return
-              const list = dominant(state.image, { x: 0, y: 0, width: state.image.width, height: state.image.height }, 8)
-              patch({ palette: list.map((entry) => ({ ...entry, hex: toHex(entry.r, entry.g, entry.b) })), message: null })
+              const region = locked !== null && locked.kind === 'region' ? locked : null
+              patch({
+                palette: computePalette(state.image, state.locked),
+                paletteScope: region === null
+                  ? TEXT.paletteScopeAll
+                  : `${TEXT.paletteScopeRegion} ${region.width}×${region.height}`,
+                message: null,
+              })
             },
           }, TEXT.extract),
         ),
         state.palette.length === 0
           ? h('div', { className: 'dshcp-muted' }, TEXT.paletteEmpty)
-          : h('div', { className: 'dshcp-palette' },
+          : [
+              h('div', { key: 'scope', className: 'dshcp-muted', style: { marginBottom: -4 } }, state.paletteScope ?? TEXT.paletteScopeAll),
+              h('div', { key: 'list', className: 'dshcp-palette' },
               state.palette.map((entry, index) => h('button', {
                 key: `${entry.hex}-${index}`,
                 type: 'button',
@@ -808,7 +824,7 @@ window.__ModuleLoader__.load({
                 h('i', { style: { background: entry.hex } }),
                 entry.hex,
               )),
-            ),
+            )],
       )
     }
 
@@ -929,7 +945,7 @@ window.__ModuleLoader__.load({
         ),
         state.dragging ? h('div', { className: 'dshcp-dropmask' }, TEXT.dropHint) : null,
         h('div', { className: 'dshcp-body' },
-          h(Stage, { state, onPickFile: () => inputRef.current?.click() }),
+          h(Stage, { state, onPickFile: () => inputRef.current?.click(), onClear: () => setImage(null) }),
           h(Side, { state }),
         ),
         h('div', { className: 'dshcp-status' },
@@ -948,21 +964,6 @@ window.__ModuleLoader__.load({
               event.target.value = ''
             },
           }),
-          h('button', {
-            type: 'button', className: 'dshcp-btn', style: { flex: 'none', padding: '0 10px' },
-            onMouseDown: keepFocus,
-            onClick: () => { void pasteFromClipboard() },
-          }, TEXT.pasteClipboard),
-          h('button', {
-            type: 'button', className: 'dshcp-btn', style: { flex: 'none', padding: '0 10px' },
-            onMouseDown: keepFocus,
-            onClick: () => inputRef.current?.click(),
-          }, TEXT.pick),
-          state.image === null ? null : h('button', {
-            type: 'button', className: 'dshcp-btn', style: { flex: 'none', padding: '0 10px' },
-            onMouseDown: keepFocus,
-            onClick: () => setImage(null),
-          }, TEXT.reset),
         ),
       )
     }
