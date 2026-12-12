@@ -74,7 +74,7 @@ window.__ModuleLoader__.load({
         }
 
     const CSS = `
-.dshcp-panel{position:relative;outline:none;display:flex;flex-direction:column;gap:6px;width:100%;max-width:760px;margin:0 auto;padding:7px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.12);animation:dshcp-panel-in .22s cubic-bezier(.2,.8,.2,1);transition:opacity .17s ease,transform .17s cubic-bezier(.4,0,.2,1)}
+.dshcp-panel{position:relative;outline:none;display:flex;flex-direction:column;gap:6px;width:100%;max-width:760px;margin:0 auto;padding:7px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.12);animation:dshcp-panel-in .22s cubic-bezier(.2,.8,.2,1);transition:opacity .17s ease,transform .17s cubic-bezier(.4,0,.2,1),height .2s cubic-bezier(.2,.8,.2,1)}
 .dshcp-panel[data-open=false]{opacity:0;transform:translateY(6px) scale(.996);pointer-events:none}
 .dshcp-panel[data-dragging=true]{outline:2px dashed #4F7CFF;outline-offset:-6px}
 .dshcp-panel > *{animation:dshcp-fade .18s ease both}
@@ -85,10 +85,10 @@ window.__ModuleLoader__.load({
 .dshcp-head-hint{flex:1;min-width:0;font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dshcp-icon-btn{display:grid;place-items:center;width:26px;height:26px;flex:none;border:none;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;transition:background-color .14s ease,color .14s ease,transform .1s ease}
 .dshcp-icon-btn:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
-.dshcp-body{display:flex;gap:8px;align-items:flex-start;height:244px;min-height:244px;max-height:244px;overflow:hidden}
-.dshcp-stage{--cp-stage:236px;position:relative;flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;height:100%;border-radius:8px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}
+.dshcp-body{display:flex;gap:8px;align-items:flex-start;height:220px;min-height:220px;max-height:220px;overflow:hidden;transition:height .2s cubic-bezier(.2,.8,.2,1)}
+.dshcp-stage{--cp-stage:212px;position:relative;flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;height:100%;border-radius:8px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}
 .dshcp-frame{animation:dshcp-scale-in .22s cubic-bezier(.2,.8,.2,1);position:relative;display:inline-flex;max-width:100%;max-height:100%}
-.dshcp-img{display:block;max-width:100%;max-height:calc(var(--cp-stage) - 8px);width:auto;height:auto;cursor:crosshair;user-select:none;-webkit-user-drag:none}
+.dshcp-img{display:block;max-width:100%;max-height:calc(var(--cp-stage) - 8px);width:auto;height:auto;cursor:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round' opacity='.55'%3E%3Cpath d='M14 4l6 6-2 2-6-6 2-2z'/%3E%3Cpath d='M12 8L4 16l-1 5 5-1 8-8'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4l6 6-2 2-6-6 2-2z'/%3E%3Cpath d='M12 8L4 16l-1 5 5-1 8-8'/%3E%3C/g%3E%3C/svg%3E") 3 21, crosshair;user-select:none;-webkit-user-drag:none}
 .dshcp-ghost{position:absolute;pointer-events:none;border:1px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35);background:rgba(79,124,255,.22)}
 .dshcp-ghost[data-locked=true]{animation:dshcp-fade .14s ease-out;background:rgba(79,124,255,.14);border-style:dashed}
 .dshcp-pin{animation:dshcp-pop .16s ease-out;position:absolute;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 0 3px rgba(79,124,255,.35)}
@@ -128,7 +128,7 @@ window.__ModuleLoader__.load({
 .dshcp-btn:active,.dshcp-chip:active,.dshcp-stage-tool:active{transform:scale(.96)}
 .dshcp-btn:disabled{opacity:.5;cursor:default}
 .dshcp-btn.primary{background:var(--dsw-alias-label-primary);border-color:transparent;color:var(--dsw-alias-bg-base);font-weight:600}
-.dshcp-palette{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:46px;flex:1;overflow:auto}
+.dshcp-palette{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:46px;flex:1;overflow:auto;transition:min-height .2s cubic-bezier(.2,.8,.2,1)}
 .dshcp-chip{display:flex;align-items:center;gap:4px;padding:1px 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-2);font-size:11px;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;animation:dshcp-chip-in .2s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 18ms);transition:background-color .14s ease,transform .1s ease,color .14s ease}
 .dshcp-chip i{width:8px;height:8px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.18)}
 .dshcp-muted{font-size:11px;color:var(--dsw-alias-label-secondary)}
@@ -143,6 +143,7 @@ window.__ModuleLoader__.load({
 .dshcp-screen-pop{position:fixed;right:24px;bottom:104px;z-index:80;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.28);animation:dshcp-pop-in .2s cubic-bezier(.2,.8,.2,1)}
 .dshcp-screen-pop .dshcp-hex{font-size:14px}
 @keyframes dshcp-pop-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+".dshcp-loupe{position:absolute;width:72px;height:72px;border-radius:8px;border:1px solid rgba(255,255,255,.32);box-shadow:0 5px 18px rgba(0,0,0,.42);image-rendering:pixelated;pointer-events:none;z-index:3;animation:dshcp-fade .1s ease}
 .dshcp-stage-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
 .dshcp-stage-tool{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px);transition:background-color .14s ease,transform .1s ease,opacity .14s ease}
 .dshcp-stage-tool:hover{background:rgba(18,22,33,.95)}
@@ -575,7 +576,8 @@ window.__ModuleLoader__.load({
 
     /* ---------------------------------------------------------------- panel */
 
-    function Magnifier({ image, point }) {
+    /** 跟着指针走的放大镜：偏在指针一侧，靠近边缘时自动翻到另一侧。 */
+    function Loupe({ image, point }) {
       const ref = React.useRef(null)
       React.useEffect(() => {
         const canvas = ref.current
@@ -594,7 +596,7 @@ window.__ModuleLoader__.load({
           0, 0, canvas.width, canvas.height,
         )
         const cell = canvas.width / span
-        context.strokeStyle = 'rgba(255,255,255,0.32)'
+        context.strokeStyle = 'rgba(255,255,255,0.16)'
         context.lineWidth = 1
         for (let i = 1; i < span; i += 1) {
           context.beginPath()
@@ -606,14 +608,28 @@ window.__ModuleLoader__.load({
           context.lineTo(canvas.width, i * cell)
           context.stroke()
         }
-        context.strokeStyle = '#000'
+        context.strokeStyle = 'rgba(0,0,0,0.75)'
         context.lineWidth = 2
         context.strokeRect(half * cell + 0.5, half * cell + 0.5, cell - 1, cell - 1)
         context.strokeStyle = '#fff'
         context.lineWidth = 1
         context.strokeRect(half * cell + 1, half * cell + 1, cell - 2, cell - 2)
       }, [image, point])
-      return h('canvas', { ref, className: 'dshcp-mag', width: 120, height: 120 })
+
+      if (image === null || point === null) return null
+      const flipX = point.x > image.width * 0.7
+      const flipY = point.y > image.height * 0.7
+      return h('canvas', {
+        ref,
+        className: 'dshcp-loupe',
+        width: 144,
+        height: 144,
+        style: {
+          left: `${(point.x / image.width) * 100}%`,
+          top: `${(point.y / image.height) * 100}%`,
+          transform: `translate(${flipX ? 'calc(-100% - 16px)' : '16px'}, ${flipY ? 'calc(-100% - 16px)' : '16px'})`,
+        },
+      })
     }
 
     function Stage({ state, onPickFile, onClear }) {
@@ -795,6 +811,7 @@ window.__ModuleLoader__.load({
                   },
                 }),
               ),
+              h(Loupe, { key: 'loupe', image, point: state.hover }),
               h('div', { key: 'tools', className: 'dshcp-stage-tools' },
                 h('button', {
                   type: 'button',
@@ -833,9 +850,6 @@ window.__ModuleLoader__.load({
       // 只有「当前看到的就是这个区域」时，才报它的尺寸和色差。
       const isRegion = hovered === null && locked !== null && locked.kind === 'region'
       const position = shown === null ? null : { x: shown.x, y: shown.y }
-      const magnifyAt = isRegion
-        ? { x: locked.x + Math.floor(locked.width / 2), y: locked.y + Math.floor(locked.height / 2) }
-        : position
       const onLockedPoint = locked !== null
         && (hovered === null || (locked.kind === 'point' && hovered.x === locked.x && hovered.y === locked.y))
       const tag = onLockedPoint
@@ -878,7 +892,6 @@ window.__ModuleLoader__.load({
           h('span', null, TEXT.region),
           h('code', { className: isRegion ? undefined : 'dshcp-blank' }, isRegion ? `${locked.width}×${locked.height} · Δ${locked.stats.spread}` : '—'),
         ),
-        h(Magnifier, { image: state.image, point: magnifyAt }),
         h('div', { className: 'dshcp-palette' },
                 state.palette.map((entry, index) => h('button', {
                   key: `${state.paletteScope}-${entry.hex}-${index}`,
