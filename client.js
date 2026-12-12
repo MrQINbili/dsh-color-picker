@@ -477,12 +477,26 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function IconCheck() {
+    /** 白色剪贴板轮廓 + 里面一枚绿色对勾。 */
+    function IconClipboardCheck() {
       return h('svg', {
-        viewBox: '0 0 16 16', width: 13, height: 13,
-        fill: 'none', stroke: 'currentColor', strokeWidth: 2,
-        strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
-      }, h('path', { d: 'M3 8.4l3.3 3.3L13 5.2' }))
+        viewBox: '0 0 20 20', width: 16, height: 16,
+        fill: 'none', 'aria-hidden': true,
+      },
+        h('rect', {
+          x: 4.2, y: 3.4, width: 11.6, height: 14, rx: 2.4,
+          stroke: '#ffffff', strokeWidth: 1.3,
+        }),
+        h('path', {
+          d: 'M7.6 3.4V2.6a1 1 0 0 1 1-1h2.8a1 1 0 0 1 1 1v.8',
+          stroke: '#ffffff', strokeWidth: 1.3, strokeLinecap: 'round',
+        }),
+        h('path', {
+          d: 'M7.3 10.7l1.9 1.9 3.6-3.7',
+          stroke: '#3ddc84', strokeWidth: 1.8,
+          strokeLinecap: 'round', strokeLinejoin: 'round',
+        }),
+      )
     }
 
     function IconClose() {
@@ -596,7 +610,7 @@ window.__ModuleLoader__.load({
                 ),
                 h(CopyValue, { value: state.screen.hex, className: 'dshcp-hex' }, state.screen.hex),
                 h('span', { className: 'dshcp-screen-check', title: TEXT.screenCopied },
-                  h(IconCheck),
+                  h(IconClipboardCheck),
                 ),
               ),
             ],
