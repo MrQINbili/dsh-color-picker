@@ -596,7 +596,7 @@ window.__ModuleLoader__.load({
           0, 0, canvas.width, canvas.height,
         )
         const cell = canvas.width / span
-        context.strokeStyle = 'rgba(255,255,255,0.16)'
+        context.strokeStyle = 'rgba(255,255,255,0.32)'
         context.lineWidth = 1
         for (let i = 1; i < span; i += 1) {
           context.beginPath()
