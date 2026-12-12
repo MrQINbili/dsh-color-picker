@@ -35,6 +35,7 @@ window.__ModuleLoader__.load({
           decodeFailed: '这张图读不出来',
           dragHint: '拖到取色器里松开',
           screenPick: '屏幕取色',
+          screenCopied: '已复制到剪贴板',
           screenHint: '吸取屏幕上的颜色',
           screenUnsupported: '这个环境不支持屏幕取色，请把截图拖进面板',
           screenCancelled: '',
@@ -68,6 +69,7 @@ window.__ModuleLoader__.load({
           decodeFailed: 'This image could not be read',
           dragHint: 'Drop it into the picker',
           screenPick: 'Screen pick',
+          screenCopied: 'Copied to clipboard',
           screenHint: 'Pick a color from the screen',
           screenUnsupported: 'Screen picking is unavailable here; drop a screenshot into the panel instead',
           screenCancelled: '',
@@ -107,12 +109,13 @@ window.__ModuleLoader__.load({
 .dshcp-tag{animation:dshcp-fade .16s ease;display:inline-flex;align-items:center;gap:3px;padding:0 5px;height:15px;border-radius:999px;font-size:10px;font-weight:500;font-family:inherit}
 .dshcp-tag[data-kind=locked]{background:rgba(79,124,255,.18);color:#7ea2ff}
 .dshcp-tag[data-kind=preview]{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
-.dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:11.5px;line-height:1.25;color:var(--dsw-alias-label-secondary)}
+.dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:0 9px;font-size:11.5px;line-height:1.2;color:var(--dsw-alias-label-secondary)}
 .dshcp-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
-.dshcp-copyable{position:relative;cursor:copy;border-radius:4px;transition:color .12s ease}
-.dshcp-copyable:hover{color:#7ea2ff}
-.dshcp-toast{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:2px 7px;border-radius:5px;background:rgba(16,20,30,.96);border:1px solid rgba(255,255,255,.12);color:#fff;font-size:10px;font-weight:400;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;animation:dshcp-rise .14s ease-out}
-.dshcp-toast::after{content:'';position:absolute;bottom:100%;left:50%;margin-left:-4px;border:4px solid transparent;border-bottom-color:rgba(16,20,30,.96)}
+.dshcp-hex .dshcp-copyable{padding:2px 8px;margin:-2px -8px}
+.dshcp-copyable{position:relative;cursor:copy;padding:1px 6px;margin:-1px -6px;border-radius:5px;transition:color .12s ease,background-color .12s ease}
+.dshcp-copyable:hover{color:#7ea2ff;background:rgba(127,127,127,.12)}
+.dshcp-toast{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;padding:4px 11px;border-radius:7px;background:var(--dsw-alias-bg-overlay);border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary);font-size:11px;font-weight:500;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;box-shadow:0 8px 22px rgba(0,0,0,.45);animation:dshcp-rise .14s ease-out}
+.dshcp-toast::after{content:'';position:absolute;bottom:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-bottom-color:var(--dsw-alias-bg-overlay)}
 @keyframes dshcp-panel-in{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
 @keyframes dshcp-scale-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 @keyframes dshcp-chip-in{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
@@ -511,6 +514,7 @@ window.__ModuleLoader__.load({
         const result = await new window.EyeDropper().open()
         const hex = String(result.sRGBHex || '').toUpperCase()
         if (!/^#[0-9A-F]{6}$/.test(hex)) return
+        void copyText(hex)
         patch({
           screen: {
             hex,
@@ -556,7 +560,7 @@ window.__ModuleLoader__.load({
           h('div', { className: 'dshcp-hex' },
             h(CopyValue, { value: state.screen.hex }, state.screen.hex),
           ),
-          h('div', { className: 'dshcp-muted' }, TEXT.screenPick),
+          h('div', { className: 'dshcp-muted' }, TEXT.screenCopied),
         ),
         h('button', {
           type: 'button', className: 'dshcp-icon-btn', 'aria-label': TEXT.close,
@@ -721,7 +725,7 @@ window.__ModuleLoader__.load({
             hover: null,
             palette: computePalette(image, lockedRegion),
             paletteScope: `${TEXT.paletteScopeRegion} ${rect.width}×${rect.height}`,
-            message: `${TEXT.regionSample} ${rect.width}×${rect.height}`,
+            message: null,
           })
           return
         }
