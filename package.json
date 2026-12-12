@@ -19,7 +19,8 @@
     "cordis.patch.yml",
     "README.md",
     "LICENSE",
-    "icon.svg"
+    "icon.svg",
+    "scripts"
   ],
   "dsh": {
     "bundle": {
@@ -28,9 +29,20 @@
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": ["@deepseek-ai/dsh-client-ui-conversation"]
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation"
+      ]
     }
   },
-  "keywords": ["dsh-plugin", "color", "eyedropper", "screenshot", "design"],
-  "license": "MIT"
+  "keywords": [
+    "dsh-plugin",
+    "color",
+    "eyedropper",
+    "screenshot",
+    "design"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "check": "node scripts/check-client.cjs"
+  }
 }

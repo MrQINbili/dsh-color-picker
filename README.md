@@ -87,9 +87,8 @@ Dominant colors:
 ## 开发
 
 ```bash
+npm run check      # 在模拟宿主里执行 client 并逐个渲染组件
 node --check index.js
-node --check client.js
-node --check lib/png.js
 ```
 
 没有构建步骤：`client.js` 直接以 `window.__ModuleLoader__` 工厂形式加载，React 由宿主提供。

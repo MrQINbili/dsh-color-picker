@@ -550,6 +550,22 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function ScreenTrigger() {
+      return h('button', {
+        type: 'button',
+        className: 'dshcp-trigger',
+        style: {
+          background: 'transparent',
+          color: 'var(--dsw-alias-label-primary)',
+          boxShadow: 'inset 0 0 0 1px var(--dsw-alias-border-l2)',
+        },
+        title: TEXT.screenHint,
+        'aria-label': TEXT.screenHint,
+        onMouseDown: keepFocus,
+        onClick: () => { void pickFromScreen() },
+      }, h(IconCrosshair))
+    }
+
     /* ---------------------------------------------------------------- panel */
 
     function Magnifier({ image, point }) {
