@@ -111,11 +111,13 @@ window.__ModuleLoader__.load({
 .dshcp-tag[data-kind=preview]{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
 .dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:0 9px;font-size:11.5px;line-height:1.2;color:var(--dsw-alias-label-secondary)}
 .dshcp-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
-.dshcp-hex .dshcp-copyable{padding:2px 8px;margin:-2px -8px}
-.dshcp-copyable{position:relative;cursor:copy;padding:1px 6px;margin:-1px -6px;border-radius:5px;transition:color .12s ease,background-color .12s ease}
-.dshcp-copyable:hover{color:#7ea2ff;background:rgba(127,127,127,.12)}
-.dshcp-toast{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;padding:4px 11px;border-radius:7px;background:var(--dsw-alias-bg-overlay);border:1px solid var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary);font-size:11px;font-weight:500;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;box-shadow:0 8px 22px rgba(0,0,0,.45);animation:dshcp-rise .14s ease-out}
-.dshcp-toast::after{content:'';position:absolute;bottom:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-bottom-color:var(--dsw-alias-bg-overlay)}
+.dshcp-label{color:inherit}
+.dshcp-hex .dshcp-copyable::after{inset:-6px -9px}
+.dshcp-copyable{position:relative;cursor:copy;transition:color .12s ease}
+.dshcp-copyable::after{content:'';position:absolute;inset:-5px -7px;border-radius:6px}
+.dshcp-copyable:hover{color:#7ea2ff}
+.dshcp-toast{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;padding:4px 11px;border-radius:7px;background:#0c0f14;border:1px solid rgba(143,176,255,.28);color:#8fb0ff;font-size:11px;font-weight:500;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;box-shadow:0 8px 22px rgba(0,0,0,.45);animation:dshcp-rise .14s ease-out}
+.dshcp-toast::after{content:'';position:absolute;bottom:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-bottom-color:#0c0f14}
 @keyframes dshcp-panel-in{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
 @keyframes dshcp-scale-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 @keyframes dshcp-chip-in{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
@@ -475,6 +477,9 @@ window.__ModuleLoader__.load({
       const [done, setDone] = React.useState(false)
       const timer = React.useRef(null)
       React.useEffect(() => () => window.clearTimeout(timer.current), [])
+      const interactive = typeof value === 'string' && value !== ''
+      const base = `dshcp-copyable${className === undefined ? '' : ` ${className}`}`
+      if (!interactive) return h('span', { className: base, style }, children)
       const onClick = async () => {
         if (!(await copyText(value))) return
         setDone(true)
@@ -482,7 +487,7 @@ window.__ModuleLoader__.load({
         timer.current = window.setTimeout(() => setDone(false), 1200)
       }
       return h('span', {
-        className: `dshcp-copyable${className === undefined ? '' : ` ${className}`}`,
+        className: base,
         style,
         title: TEXT.copyHint,
         role: 'button',
@@ -543,7 +548,7 @@ window.__ModuleLoader__.load({
       if (state.screen === null && state.screenError === null) return null
 
       if (state.screen === null) {
-        return h('div', { className: 'dshcp-screen-pop' },
+        return h('div', { className: 'dshcp-screen-pop', 'data-color-picker': 'true' },
           h('span', { className: 'dshcp-muted' }, state.screenError),
           h('button', {
             type: 'button', className: 'dshcp-icon-btn', 'aria-label': TEXT.close,
@@ -552,7 +557,7 @@ window.__ModuleLoader__.load({
         )
       }
 
-      return h('div', { className: 'dshcp-screen-pop' },
+      return h('div', { className: 'dshcp-screen-pop', 'data-color-picker': 'true' },
         h('div', { className: 'dshcp-swatch', style: { width: 26, height: 26 } },
           h('div', { className: 'dshcp-swatch-fill', style: { background: state.screen.hex } }),
         ),
@@ -576,6 +581,7 @@ window.__ModuleLoader__.load({
         h('button', {
           type: 'button',
           className: 'dshcp-trigger',
+          'data-color-picker': 'true',
           'data-tip': TEXT.open,
           'data-open': state.open ? 'true' : 'false',
           title: TEXT.open,
@@ -591,6 +597,7 @@ window.__ModuleLoader__.load({
       return h('button', {
         type: 'button',
         className: 'dshcp-trigger',
+        'data-color-picker': 'true',
         'data-tip': TEXT.screenHint,
         style: {
           background: 'transparent',
@@ -880,7 +887,10 @@ window.__ModuleLoader__.load({
           : null
 
       return h('div', { className: 'dshcp-side' },
-        h('div', { className: 'dshcp-swatch-row' },
+        h(CopyValue, {
+          value: values === null ? '' : values.hex,
+          className: 'dshcp-swatch-row',
+        },
           h('div', { className: 'dshcp-swatch' },
             h('div', {
               className: 'dshcp-swatch-fill',
@@ -889,9 +899,7 @@ window.__ModuleLoader__.load({
           ),
           h('div', { style: { minWidth: 0, flex: 1 } },
             h('div', { className: 'dshcp-hex' },
-              values === null
-                ? h('small', null, TEXT.noPickYet)
-                : h(CopyValue, { value: values.hex }, values.hex),
+              values === null ? h('small', null, TEXT.noPickYet) : values.hex,
             ),
             h('div', { className: 'dshcp-muted', style: { display: 'flex', alignItems: 'center', gap: 6 } },
               tag,
@@ -900,11 +908,11 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('div', { className: 'dshcp-values' },
-          h('span', null, 'RGB'),
+          h(CopyValue, { value: values === null ? '' : values.rgb, className: 'dshcp-label' }, 'RGB'),
           values === null
             ? h('code', { className: 'dshcp-blank' }, '—')
             : h(CopyValue, { value: values.rgb, className: 'dshcp-value' }, values.rgb),
-          h('span', null, 'HSL'),
+          h(CopyValue, { value: values === null ? '' : values.hsl, className: 'dshcp-label' }, 'HSL'),
           values === null
             ? h('code', { className: 'dshcp-blank' }, '—')
             : h(CopyValue, { value: values.hsl, className: 'dshcp-value' }, values.hsl),
@@ -1020,6 +1028,15 @@ window.__ModuleLoader__.load({
         const onKey = (event) => {
           if (event.key === 'Escape') patch({ open: false })
         }
+        // 点面板、输入框、或者插件自己的按钮之外的任何地方，就把面板收起来
+        const onOutside = (event) => {
+          const panel = panelRef.current
+          if (panel !== null && panel.contains(event.target)) return
+          const target = event.target
+          if (typeof target?.closest === 'function'
+            && target.closest('[data-color-picker], input, textarea, [contenteditable]') !== null) return
+          patch({ open: false })
+        }
 
         window.addEventListener('dragover', onDragOver, true)
         window.addEventListener('dragenter', onDragEnter, true)
@@ -1027,6 +1044,7 @@ window.__ModuleLoader__.load({
         window.addEventListener('drop', onDrop, true)
         window.addEventListener('paste', onPaste, true)
         document.addEventListener('keydown', onKey)
+        document.addEventListener('pointerdown', onOutside, true)
         return () => {
           window.removeEventListener('dragover', onDragOver, true)
           window.removeEventListener('dragenter', onDragEnter, true)
@@ -1034,6 +1052,7 @@ window.__ModuleLoader__.load({
           window.removeEventListener('drop', onDrop, true)
           window.removeEventListener('paste', onPaste, true)
           document.removeEventListener('keydown', onKey)
+          document.removeEventListener('pointerdown', onOutside, true)
           patch({ dragging: false })
         }
       }, [state.open])
