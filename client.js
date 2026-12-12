@@ -74,7 +74,7 @@ window.__ModuleLoader__.load({
         }
 
     const CSS = `
-.dshcp-panel{position:relative;outline:none;display:flex;flex-direction:column;gap:10px;width:100%;max-width:760px;margin:0 auto;padding:12px;border:1px solid var(--dsw-alias-border-l1);border-radius:14px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.12);animation:dshcp-panel-in .22s cubic-bezier(.2,.8,.2,1);transition:opacity .17s ease,transform .17s cubic-bezier(.4,0,.2,1)}
+.dshcp-panel{position:relative;outline:none;display:flex;flex-direction:column;gap:8px;width:100%;max-width:760px;margin:0 auto;padding:10px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.12);animation:dshcp-panel-in .22s cubic-bezier(.2,.8,.2,1);transition:opacity .17s ease,transform .17s cubic-bezier(.4,0,.2,1)}
 .dshcp-panel[data-open=false]{opacity:0;transform:translateY(6px) scale(.996);pointer-events:none}
 .dshcp-panel[data-dragging=true]{outline:2px dashed #4F7CFF;outline-offset:-6px}
 .dshcp-panel > *{animation:dshcp-fade .18s ease both}
@@ -85,8 +85,8 @@ window.__ModuleLoader__.load({
 .dshcp-head-hint{flex:1;min-width:0;font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dshcp-icon-btn{display:grid;place-items:center;width:26px;height:26px;flex:none;border:none;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;transition:background-color .14s ease,color .14s ease,transform .1s ease}
 .dshcp-icon-btn:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
-.dshcp-body{display:flex;gap:12px;align-items:stretch}
-.dshcp-stage{--cp-stage:260px;position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;height:var(--cp-stage);border-radius:10px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}
+.dshcp-body{display:flex;gap:10px;align-items:flex-start;height:272px}
+.dshcp-stage{--cp-stage:264px;position:relative;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;height:100%;border-radius:10px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}
 .dshcp-frame{animation:dshcp-scale-in .22s cubic-bezier(.2,.8,.2,1);position:relative;display:inline-flex;max-width:100%;max-height:100%}
 .dshcp-img{display:block;max-width:100%;max-height:calc(var(--cp-stage) - 8px);width:auto;height:auto;cursor:crosshair;user-select:none;-webkit-user-drag:none}
 .dshcp-ghost{position:absolute;pointer-events:none;border:1px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35);background:rgba(79,124,255,.22)}
@@ -98,7 +98,7 @@ window.__ModuleLoader__.load({
 .dshcp-empty:hover b{color:#7ea2ff}
 .dshcp-empty b{color:var(--dsw-alias-label-primary);font-weight:600;font-size:13px}
 .dshcp-empty span{font-size:12px;max-width:340px}
-.dshcp-side{width:236px;flex:none;display:flex;flex-direction:column;gap:8px}
+.dshcp-side{width:216px;flex:none;display:flex;flex-direction:column;gap:7px;height:100%}
 .dshcp-swatch-row{display:flex;align-items:center;gap:10px}
 .dshcp-swatch{width:40px;height:40px;flex:none;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
 .dshcp-swatch-fill{width:100%;height:100%;border-radius:9px;transition:background-color .16s ease}
@@ -107,7 +107,7 @@ window.__ModuleLoader__.load({
 .dshcp-tag{animation:dshcp-fade .16s ease;display:inline-flex;align-items:center;gap:3px;padding:0 5px;height:15px;border-radius:999px;font-size:10px;font-weight:500;font-family:inherit}
 .dshcp-tag[data-kind=locked]{background:rgba(79,124,255,.18);color:#7ea2ff}
 .dshcp-tag[data-kind=preview]{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
-.dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:11.5px;line-height:1.3;color:var(--dsw-alias-label-secondary)}
+.dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:1px 8px;font-size:11.5px;line-height:1.25;color:var(--dsw-alias-label-secondary)}
 .dshcp-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
 .dshcp-copyable{position:relative;cursor:copy;border-radius:4px;transition:color .12s ease}
 .dshcp-copyable:hover{color:#7ea2ff}
@@ -121,18 +121,18 @@ window.__ModuleLoader__.load({
 @keyframes dshcp-fade{from{opacity:0}to{opacity:1}}
 .dshcp-values code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
 .dshcp-blank{color:var(--dsw-alias-label-secondary)!important;opacity:.4}
-.dshcp-mag{width:80px;height:80px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);image-rendering:pixelated;align-self:center}
+.dshcp-mag{width:76px;height:76px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);image-rendering:pixelated;align-self:center}
 .dshcp-actions{display:flex;gap:6px}
 .dshcp-btn{flex:1;height:28px;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:12px;cursor:pointer;white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,transform .1s ease,opacity .14s ease}
 .dshcp-btn:hover{background:var(--dsw-alias-bg-layer-2)}
 .dshcp-btn:active,.dshcp-chip:active,.dshcp-stage-tool:active{transform:scale(.96)}
 .dshcp-btn:disabled{opacity:.5;cursor:default}
 .dshcp-btn.primary{background:var(--dsw-alias-label-primary);border-color:transparent;color:var(--dsw-alias-bg-base);font-weight:600}
-.dshcp-palette{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:54px}
+.dshcp-palette{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:50px;flex:1;overflow:auto}
 .dshcp-chip{display:flex;align-items:center;gap:4px;padding:1px 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-2);font-size:11px;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;animation:dshcp-chip-in .2s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 18ms);transition:background-color .14s ease,transform .1s ease,color .14s ease}
 .dshcp-chip i{width:8px;height:8px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.18)}
 .dshcp-muted{font-size:11px;color:var(--dsw-alias-label-secondary)}
-.dshcp-status{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dsw-alias-label-secondary);min-height:16px}
+.dshcp-status{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dsw-alias-label-secondary);min-height:14px}
 .dshcp-error{color:var(--dsw-alias-state-error-primary)}
 .dshcp-spacer{flex:1}
 .dshcp-trigger{display:grid;place-items:center;width:32px;height:32px;flex:none;position:relative;z-index:1;border:none;border-radius:999px;background:#4F7CFF;color:#fff;cursor:pointer;transition:background-color .15s ease,transform .12s ease,box-shadow .18s ease}
@@ -146,7 +146,7 @@ window.__ModuleLoader__.load({
 .dshcp-stage-tool{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px);transition:background-color .14s ease,transform .1s ease,opacity .14s ease}
 .dshcp-stage-tool:hover{background:rgba(18,22,33,.95)}
 .dshcp-dropmask{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:rgba(20,26,40,.72);color:#fff;font-size:12px;pointer-events:none;z-index:5}
-@media (max-width:720px){.dshcp-body{flex-direction:column}.dshcp-side{width:100%}.dshcp-stage{--cp-stage:200px}}
+@media (max-width:720px){.dshcp-body{flex-direction:column;height:auto}.dshcp-side{width:100%;height:auto}.dshcp-stage{--cp-stage:200px;height:var(--cp-stage)}}
 @media (prefers-reduced-motion:reduce){.dshcp-panel,.dshcp-frame,.dshcp-chip,.dshcp-tag,.dshcp-pin,.dshcp-ghost,.dshcp-toast{animation:none!important}.dshcp-panel,.dshcp-btn,.dshcp-chip,.dshcp-trigger,.dshcp-stage-tool,.dshcp-icon-btn,.dshcp-swatch-fill,.dshcp-copyable{transition:none!important}}
 `
 
