@@ -127,8 +127,8 @@ window.__ModuleLoader__.load({
 .dshcp-copyable-empty{cursor:default}
 .dshcp-copyable:hover{color:#7ea2ff}
 .dshcp-swatch-row:hover .dshcp-muted{color:var(--dsw-alias-label-secondary)}
-.dshcp-toast{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;padding:4px 11px;border-radius:7px;background:#0c0f14;border:1px solid rgba(143,176,255,.28);color:#8fb0ff;font-size:11px;font-weight:500;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;box-shadow:0 8px 22px rgba(0,0,0,.45);animation:dshcp-rise .14s ease-out}
-.dshcp-toast::after{content:'';position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:#0c0f14}
+.dshcp-toast{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;padding:6px 12px;border-radius:8px;background:#0c0f14;border:1px solid rgba(143,176,255,.3);color:#8fb0ff;font-size:12px;font-weight:500;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;box-shadow:0 10px 26px rgba(0,0,0,.5);animation:dshcp-rise .16s ease-out}
+.dshcp-toast::after{content:'';position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#0c0f14}
 @keyframes dshcp-panel-in{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
 @keyframes dshcp-scale-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 @keyframes dshcp-chip-in{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
@@ -157,11 +157,11 @@ window.__ModuleLoader__.load({
 .dshcp-trigger:active{transform:scale(.94)}
 .dshcp-trigger[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);padding:3px 8px;border-radius:6px;background:rgba(16,20,30,.96);color:#fff;font-size:11px;font-weight:400;line-height:1.4;white-space:nowrap;pointer-events:none;z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.32);animation:dshcp-fade .12s ease}
 .dshcp-trigger[data-open=true]{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2)}
-.dshcp-screen-pop{position:fixed;right:24px;bottom:104px;z-index:80;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:#2C2C2E;border-color:rgba(255,255,255,.09);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.34);animation:dshcp-pop-in .2s cubic-bezier(.2,.8,.2,1)}
+.dshcp-screen-pop{position:fixed;right:24px;bottom:104px;z-index:80;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:12px 14px 8px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:#2C2C2E;border-color:rgba(255,255,255,.09);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.34);animation:dshcp-pop-in .2s cubic-bezier(.2,.8,.2,1)}
 .dshcp-screen-pop .dshcp-hex{font-size:18px;line-height:1.1}
 .dshcp-screen-main{display:flex;align-items:center;gap:8px}
 .dshcp-screen-check{display:grid;place-items:center;flex:none;animation:dshcp-pop-in .24s cubic-bezier(.2,.8,.2,1)}
-.dshcp-screen-hint{font-size:11px;line-height:1.2;color:var(--dsw-alias-label-secondary)}
+.dshcp-screen-hint{width:100%;text-align:right;font-size:11px;line-height:1.2;color:var(--dsw-alias-label-secondary)}
 @keyframes dshcp-pop-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 .dshcp-stage-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
 .dshcp-stage-tool{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px);transition:background-color .14s ease,transform .1s ease,opacity .14s ease}
@@ -536,7 +536,7 @@ window.__ModuleLoader__.load({
         onClick: () => { void onClick() },
       },
         children,
-        done ? h('span', { className: 'dshcp-toast' }, TEXT.copiedParam) : null,
+        done ? h('span', { className: 'dshcp-toast' }, `${TEXT.copied} · ${value}`) : null,
       )
     }
 
