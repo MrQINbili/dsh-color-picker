@@ -87,7 +87,7 @@ window.__ModuleLoader__.load({
 .dshcp-head-hint{flex:1;min-width:0;font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dshcp-icon-btn{display:grid;place-items:center;width:26px;height:26px;flex:none;border:none;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;transition:background-color .14s ease,color .14s ease,transform .1s ease}
 .dshcp-icon-btn:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
-.dshcp-body{display:flex;gap:8px;align-items:flex-start;height:236px;min-height:236px;max-height:236px;overflow:hidden;transition:height .2s cubic-bezier(.2,.8,.2,1)}
+.dshcp-body{display:flex;gap:8px;align-items:flex-start;height:236px;min-height:236px;max-height:236px;overflow:visible;transition:height .2s cubic-bezier(.2,.8,.2,1)}
 .dshcp-stage{--cp-stage:228px;position:relative;flex:1;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;height:100%;border-radius:8px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}
 .dshcp-frame{animation:dshcp-scale-in .22s cubic-bezier(.2,.8,.2,1);position:relative;display:inline-flex;max-width:100%;max-height:100%}
 .dshcp-img{display:block;max-width:100%;max-height:calc(var(--cp-stage) - 8px);width:auto;height:auto;cursor:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='%23000' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round' opacity='.55'%3E%3Cpath d='M14 4l6 6-2 2-6-6 2-2z'/%3E%3Cpath d='M12 8L4 16l-1 5 5-1 8-8'/%3E%3C/g%3E%3Cg fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4l6 6-2 2-6-6 2-2z'/%3E%3Cpath d='M12 8L4 16l-1 5 5-1 8-8'/%3E%3C/g%3E%3C/svg%3E") 3 21, crosshair;user-select:none;-webkit-user-drag:none}
@@ -947,7 +947,6 @@ window.__ModuleLoader__.load({
         h(CopyValue, {
           value: locked === null || values === null ? '' : values.hex,
           className: 'dshcp-swatch-row',
-          toastBelow: true,
         },
           h('div', { className: 'dshcp-swatch' },
             h('div', {
