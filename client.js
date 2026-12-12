@@ -122,7 +122,8 @@ window.__ModuleLoader__.load({
 .dshcp-value{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
 .dshcp-hot{color:#7ea2ff!important}
 .dshcp-label{color:inherit}
-.dshcp-copyable{position:relative;cursor:copy;transition:color .12s ease;}
+.dshcp-copyable{position:relative;cursor:copy;transition:color .12s ease}
+.dshcp-copyable-empty{cursor:default}
 .dshcp-copyable:hover{color:#7ea2ff}
 .dshcp-swatch-row:hover .dshcp-muted{color:var(--dsw-alias-label-secondary)}
 .dshcp-toast{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;padding:4px 11px;border-radius:7px;background:#0c0f14;border:1px solid rgba(143,176,255,.28);color:#8fb0ff;font-size:11px;font-weight:500;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;box-shadow:0 8px 22px rgba(0,0,0,.45);animation:dshcp-rise .14s ease-out}
