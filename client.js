@@ -127,13 +127,13 @@ window.__ModuleLoader__.load({
 .dshcp-copyable-empty{cursor:default}
 .dshcp-copyable:hover{color:#7ea2ff}
 .dshcp-swatch-row:hover .dshcp-muted{color:var(--dsw-alias-label-secondary)}
-.dshcp-toast{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;padding:4px 11px;border-radius:7px;background:#0c0f14;border:1px solid rgba(143,176,255,.28);color:#8fb0ff;font-size:11px;font-weight:500;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;box-shadow:0 8px 22px rgba(0,0,0,.45);animation:dshcp-rise .14s ease-out}
-.dshcp-toast::after{content:'';position:absolute;bottom:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-bottom-color:#0c0f14}
+.dshcp-toast{position:absolute;left:50%;bottom:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;padding:4px 11px;border-radius:7px;background:#0c0f14;border:1px solid rgba(143,176,255,.28);color:#8fb0ff;font-size:11px;font-weight:500;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;box-shadow:0 8px 22px rgba(0,0,0,.45);animation:dshcp-rise .14s ease-out}
+.dshcp-toast::after{content:'';position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:#0c0f14}
 @keyframes dshcp-panel-in{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
 @keyframes dshcp-scale-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 @keyframes dshcp-chip-in{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes dshcp-value-in{from{opacity:.45}to{opacity:1}}
-@keyframes dshcp-rise{from{opacity:0;transform:translate(-50%,-4px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes dshcp-rise{from{opacity:0;transform:translate(-50%,5px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes dshcp-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 @keyframes dshcp-fade{from{opacity:0}to{opacity:1}}
 .dshcp-blank{color:var(--dsw-alias-label-secondary)!important;opacity:.4}
@@ -157,10 +157,11 @@ window.__ModuleLoader__.load({
 .dshcp-trigger:active{transform:scale(.94)}
 .dshcp-trigger[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);padding:3px 8px;border-radius:6px;background:rgba(16,20,30,.96);color:#fff;font-size:11px;font-weight:400;line-height:1.4;white-space:nowrap;pointer-events:none;z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.32);animation:dshcp-fade .12s ease}
 .dshcp-trigger[data-open=true]{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2)}
-.dshcp-screen-pop{position:fixed;right:24px;bottom:104px;z-index:80;display:flex;flex-direction:column;align-items:flex-start;gap:0;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:#2C2C2E;border-color:rgba(255,255,255,.09);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.34);animation:dshcp-pop-in .2s cubic-bezier(.2,.8,.2,1)}
-.dshcp-screen-pop .dshcp-hex{font-size:17px;line-height:1.1}
+.dshcp-screen-pop{position:fixed;right:24px;bottom:104px;z-index:80;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:#2C2C2E;border-color:rgba(255,255,255,.09);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.34);animation:dshcp-pop-in .2s cubic-bezier(.2,.8,.2,1)}
+.dshcp-screen-pop .dshcp-hex{font-size:18px;line-height:1.1}
 .dshcp-screen-main{display:flex;align-items:center;gap:8px}
-.dshcp-screen-check{display:grid;place-items:center;color:#8fb0ff;opacity:.95;flex:none;animation:dshcp-fade .2s ease}
+.dshcp-screen-check{display:grid;place-items:center;flex:none;animation:dshcp-pop-in .24s cubic-bezier(.2,.8,.2,1)}
+.dshcp-screen-hint{font-size:11px;line-height:1.2;color:var(--dsw-alias-label-secondary)}
 @keyframes dshcp-pop-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 .dshcp-stage-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
 .dshcp-stage-tool{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px);transition:background-color .14s ease,transform .1s ease,opacity .14s ease}
@@ -477,23 +478,25 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** 白色剪贴板轮廓 + 里面一枚绿色对勾。 */
+    /** Windows 风格的剪贴板：白色板身与夹子，右下角盖一枚绿色对勾。 */
     function IconClipboardCheck() {
       return h('svg', {
-        viewBox: '0 0 20 20', width: 16, height: 16,
+        viewBox: '0 0 24 24', width: 22, height: 22,
         fill: 'none', 'aria-hidden': true,
       },
         h('rect', {
-          x: 4.2, y: 3.4, width: 11.6, height: 14, rx: 2.4,
-          stroke: '#ffffff', strokeWidth: 1.3,
+          x: 5.4, y: 4.6, width: 13.2, height: 16.2, rx: 2.6,
+          fill: 'rgba(255,255,255,.06)', stroke: '#ffffff', strokeWidth: 1.6,
         }),
+        h('rect', { x: 9, y: 2.2, width: 6, height: 3.4, rx: 1.2, fill: '#ffffff' }),
         h('path', {
-          d: 'M7.6 3.4V2.6a1 1 0 0 1 1-1h2.8a1 1 0 0 1 1 1v.8',
-          stroke: '#ffffff', strokeWidth: 1.3, strokeLinecap: 'round',
+          d: 'M9 10.4h6.2M9 13.8h4.2',
+          stroke: '#ffffff', strokeWidth: 1.2, strokeLinecap: 'round', opacity: '.5',
         }),
+        h('circle', { cx: 17.4, cy: 17.4, r: 5.4, fill: '#2C2C2E' }),
         h('path', {
-          d: 'M7.3 10.7l1.9 1.9 3.6-3.7',
-          stroke: '#3ddc84', strokeWidth: 1.8,
+          d: 'M14.7 17.6l1.9 1.9 3.4-3.7',
+          stroke: '#3ddc84', strokeWidth: 2.2,
           strokeLinecap: 'round', strokeLinejoin: 'round',
         }),
       )
@@ -605,7 +608,7 @@ window.__ModuleLoader__.load({
           ? h('span', { className: 'dshcp-muted' }, state.screenError)
           : [
               h('div', { key: 'main', className: 'dshcp-screen-main' },
-                h('div', { className: 'dshcp-swatch', style: { width: 24, height: 24 } },
+                h('div', { className: 'dshcp-swatch', style: { width: 26, height: 26 } },
                   h('div', { className: 'dshcp-swatch-fill', style: { background: state.screen.hex } }),
                 ),
                 h(CopyValue, { value: state.screen.hex, className: 'dshcp-hex' }, state.screen.hex),
@@ -613,6 +616,7 @@ window.__ModuleLoader__.load({
                   h(IconClipboardCheck),
                 ),
               ),
+              h('div', { key: 'hint', className: 'dshcp-screen-hint' }, TEXT.screenCopied),
             ],
       )
     }
