@@ -22,6 +22,7 @@ window.__ModuleLoader__.load({
           copyForModel: '复制给模型',
           position: '坐标',
           size: '尺寸',
+          region: '区域',
           average: '平均',
           spread: '色差',
           lockedTag: '已锁定',
@@ -54,6 +55,7 @@ window.__ModuleLoader__.load({
           copyForModel: 'Copy for model',
           position: 'Position',
           size: 'Size',
+          region: 'Region',
           average: 'Mean',
           spread: 'Spread',
           lockedTag: 'Locked',
@@ -96,16 +98,16 @@ window.__ModuleLoader__.load({
 .dshcp-empty:hover b{color:#7ea2ff}
 .dshcp-empty b{color:var(--dsw-alias-label-primary);font-weight:600;font-size:13px}
 .dshcp-empty span{font-size:12px;max-width:340px}
-.dshcp-side{width:236px;flex:none;display:flex;flex-direction:column;gap:10px}
+.dshcp-side{width:236px;flex:none;display:flex;flex-direction:column;gap:8px}
 .dshcp-swatch-row{display:flex;align-items:center;gap:10px}
-.dshcp-swatch{width:44px;height:44px;flex:none;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
+.dshcp-swatch{width:40px;height:40px;flex:none;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
 .dshcp-swatch-fill{width:100%;height:100%;border-radius:9px;transition:background-color .16s ease}
 .dshcp-hex{display:flex;align-items:center;gap:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:600;letter-spacing:.02em}
 .dshcp-hex small{font-size:11px;font-weight:400;color:var(--dsw-alias-label-secondary)}
 .dshcp-tag{animation:dshcp-fade .16s ease;display:inline-flex;align-items:center;gap:3px;padding:0 5px;height:15px;border-radius:999px;font-size:10px;font-weight:500;font-family:inherit}
 .dshcp-tag[data-kind=locked]{background:rgba(79,124,255,.18);color:#7ea2ff}
 .dshcp-tag[data-kind=preview]{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
-.dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:12px;line-height:1.35;color:var(--dsw-alias-label-secondary)}
+.dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:11.5px;line-height:1.3;color:var(--dsw-alias-label-secondary)}
 .dshcp-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
 .dshcp-copyable{position:relative;cursor:copy;border-radius:4px;transition:color .12s ease}
 .dshcp-copyable:hover{color:#7ea2ff}
@@ -119,15 +121,15 @@ window.__ModuleLoader__.load({
 @keyframes dshcp-fade{from{opacity:0}to{opacity:1}}
 .dshcp-values code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
 .dshcp-blank{color:var(--dsw-alias-label-secondary)!important;opacity:.4}
-.dshcp-mag{width:100px;height:100px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);image-rendering:pixelated;align-self:center}
+.dshcp-mag{width:80px;height:80px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);image-rendering:pixelated;align-self:center}
 .dshcp-actions{display:flex;gap:6px}
 .dshcp-btn{flex:1;height:28px;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:12px;cursor:pointer;white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,transform .1s ease,opacity .14s ease}
 .dshcp-btn:hover{background:var(--dsw-alias-bg-layer-2)}
 .dshcp-btn:active,.dshcp-chip:active,.dshcp-stage-tool:active{transform:scale(.96)}
 .dshcp-btn:disabled{opacity:.5;cursor:default}
 .dshcp-btn.primary{background:var(--dsw-alias-label-primary);border-color:transparent;color:var(--dsw-alias-bg-base);font-weight:600}
-.dshcp-palette{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;min-height:70px}
-.dshcp-chip{display:flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-2);font-size:11px;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;animation:dshcp-chip-in .2s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 18ms);transition:background-color .14s ease,transform .1s ease,color .14s ease}
+.dshcp-palette{display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start;min-height:54px}
+.dshcp-chip{display:flex;align-items:center;gap:4px;padding:1px 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-2);font-size:11px;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;animation:dshcp-chip-in .2s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 18ms);transition:background-color .14s ease,transform .1s ease,color .14s ease}
 .dshcp-chip i{width:8px;height:8px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.18)}
 .dshcp-muted{font-size:11px;color:var(--dsw-alias-label-secondary)}
 .dshcp-status{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dsw-alias-label-secondary);min-height:16px}
@@ -868,33 +870,10 @@ window.__ModuleLoader__.load({
             : h(CopyValue, { value: values.hsl, className: 'dshcp-value' }, values.hsl),
           h('span', null, TEXT.position),
           h('code', { className: position === null ? 'dshcp-blank' : undefined }, position === null ? '—' : `${position.x}, ${position.y}`),
-          h('span', null, TEXT.size),
-          h('code', { className: isRegion ? undefined : 'dshcp-blank' }, isRegion ? `${locked.width}×${locked.height}` : '—'),
-          h('span', null, TEXT.spread),
-          h('code', { className: isRegion ? undefined : 'dshcp-blank' }, isRegion ? `${locked.stats.spread}` : '—'),
+          h('span', null, TEXT.region),
+          h('code', { className: isRegion ? undefined : 'dshcp-blank' }, isRegion ? `${locked.width}×${locked.height} · Δ${locked.stats.spread}` : '—'),
         ),
         h(Magnifier, { image: state.image, point: magnifyAt }),
-        h('div', { className: 'dshcp-actions', style: { alignItems: 'center' } },
-          h('button', {
-            type: 'button',
-            className: 'dshcp-btn',
-            style: { flex: 'none', padding: '0 10px' },
-            disabled: state.image === null,
-            onMouseDown: keepFocus,
-            onClick: () => {
-              if (state.image === null) return
-              const region = locked !== null && locked.kind === 'region' ? locked : null
-              patch({
-                palette: computePalette(state.image, state.locked),
-                paletteScope: region === null
-                  ? (locked !== null && locked.kind === 'point' ? TEXT.paletteScopePoint : TEXT.paletteScopeAll)
-                  : `${TEXT.paletteScopeRegion} ${region.width}×${region.height}`,
-                message: null,
-              })
-            },
-          }, TEXT.extract),
-          h('span', { className: 'dshcp-muted', style: { flex: 1, textAlign: 'right' } }, state.paletteScope ?? TEXT.paletteScopeAll),
-        ),
         h('div', { className: 'dshcp-palette' },
                 state.palette.map((entry, index) => h('button', {
                   key: `${state.paletteScope}-${entry.hex}-${index}`,
