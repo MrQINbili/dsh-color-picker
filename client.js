@@ -109,21 +109,19 @@ window.__ModuleLoader__.load({
 .dshcp-tag{animation:dshcp-fade .16s ease;display:inline-flex;align-items:center;gap:3px;padding:0 5px;height:15px;border-radius:999px;font-size:10px;font-weight:500;font-family:inherit}
 .dshcp-tag[data-kind=locked]{background:rgba(79,124,255,.18);color:#7ea2ff}
 .dshcp-tag[data-kind=preview]{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
-.dshcp-values code{animation:dshcp-value-in .22s cubic-bezier(.2,.8,.2,1)}
-.dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:0 9px;font-size:11.5px;line-height:1.2;color:var(--dsw-alias-label-secondary)}
-.dshcp-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
+.dshcp-values code{animation:dshcp-value-in .12s ease-out}
+.dshcp-values{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 9px;font-size:11.5px;line-height:1.2;color:var(--dsw-alias-label-secondary)}
+.dshcp-value{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
 .dshcp-hot{color:#7ea2ff!important}
 .dshcp-label{color:inherit}
-.dshcp-hex .dshcp-copyable::after{inset:0 -12px}
-.dshcp-copyable{position:relative;cursor:copy;transition:color .12s ease;animation:dshcp-value-in .22s cubic-bezier(.2,.8,.2,1)}
-.dshcp-copyable::after{content:'';position:absolute;inset:0 -10px;border-radius:4px}
+.dshcp-copyable{position:relative;cursor:copy;transition:color .12s ease;animation:dshcp-value-in .12s ease-out}
 .dshcp-copyable:hover{color:#7ea2ff}
 .dshcp-toast{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;padding:4px 11px;border-radius:7px;background:#0c0f14;border:1px solid rgba(143,176,255,.28);color:#8fb0ff;font-size:11px;font-weight:500;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;box-shadow:0 8px 22px rgba(0,0,0,.45);animation:dshcp-rise .14s ease-out}
 .dshcp-toast::after{content:'';position:absolute;bottom:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-bottom-color:#0c0f14}
 @keyframes dshcp-panel-in{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
 @keyframes dshcp-scale-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 @keyframes dshcp-chip-in{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
-@keyframes dshcp-value-in{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes dshcp-value-in{from{opacity:.45}to{opacity:1}}
 @keyframes dshcp-rise{from{opacity:0;transform:translate(-50%,-4px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes dshcp-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 @keyframes dshcp-fade{from{opacity:0}to{opacity:1}}
@@ -905,12 +903,12 @@ window.__ModuleLoader__.load({
           : null
 
       return h('div', { className: 'dshcp-side' },
-        h(CopyValue, {
-          key: `hex-${lockKey}`,
-          value: locked === null || values === null ? '' : values.hex,
-          className: 'dshcp-swatch-row',
-        },
-          h('div', { className: 'dshcp-swatch' },
+        h('div', { className: 'dshcp-swatch-row' },
+          h(CopyValue, {
+            key: `swatch-${values === null ? '' : values.hex}`,
+            value: locked === null || values === null ? '' : values.hex,
+            className: 'dshcp-swatch',
+          },
             h('div', {
               className: 'dshcp-swatch-fill',
               style: { background: values === null ? 'transparent' : values.hex },
@@ -918,7 +916,13 @@ window.__ModuleLoader__.load({
           ),
           h('div', { style: { minWidth: 0, flex: 1 } },
             h('div', { className: 'dshcp-hex' },
-              values === null ? h('small', null, TEXT.noPickYet) : values.hex,
+              values === null
+                ? h('small', null, TEXT.noPickYet)
+                : h(CopyValue, {
+                    key: `hex-${values.hex}`,
+                    value: locked === null ? '' : values.hex,
+                    className: 'dshcp-hex-text',
+                  }, values.hex),
             ),
             h('div', { className: 'dshcp-muted', style: { display: 'flex', alignItems: 'center', gap: 6 } },
               tag,
@@ -928,7 +932,7 @@ window.__ModuleLoader__.load({
         ),
         h('div', { className: 'dshcp-values' },
           h(CopyValue, {
-            key: `rgb-label-${lockKey}`,
+            key: 'rgb-label',
             value: locked === null || values === null ? '' : values.rgb,
             className: 'dshcp-label',
             onHover: (on) => setHot(on ? 'rgb' : null),
@@ -936,13 +940,13 @@ window.__ModuleLoader__.load({
           values === null
             ? h('code', { className: 'dshcp-blank' }, '—')
             : h(CopyValue, {
-                key: `rgb-${lockKey}`,
+                key: `rgb-${values === null ? '' : values.rgb}`,
                 value: locked === null ? '' : values.rgb,
                 className: `dshcp-value${hot === 'rgb' ? ' dshcp-hot' : ''}`,
                 onHover: (on) => setHot(on ? 'rgb' : null),
               }, values.rgb),
           h(CopyValue, {
-            key: `hsl-label-${lockKey}`,
+            key: 'hsl-label',
             value: locked === null || values === null ? '' : values.hsl,
             className: 'dshcp-label',
             onHover: (on) => setHot(on ? 'hsl' : null),
@@ -950,7 +954,7 @@ window.__ModuleLoader__.load({
           values === null
             ? h('code', { className: 'dshcp-blank' }, '—')
             : h(CopyValue, {
-                key: `hsl-${lockKey}`,
+                key: `hsl-${values === null ? '' : values.hsl}`,
                 value: locked === null ? '' : values.hsl,
                 className: `dshcp-value${hot === 'hsl' ? ' dshcp-hot' : ''}`,
                 onHover: (on) => setHot(on ? 'hsl' : null),
