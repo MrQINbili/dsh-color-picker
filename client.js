@@ -105,7 +105,7 @@ window.__ModuleLoader__.load({
 .dshcp-tag{animation:dshcp-fade .16s ease;display:inline-flex;align-items:center;gap:3px;padding:0 5px;height:15px;border-radius:999px;font-size:10px;font-weight:500;font-family:inherit}
 .dshcp-tag[data-kind=locked]{background:rgba(79,124,255,.18);color:#7ea2ff}
 .dshcp-tag[data-kind=preview]{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
-.dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:12px;color:var(--dsw-alias-label-secondary)}
+.dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:12px;line-height:1.35;color:var(--dsw-alias-label-secondary)}
 .dshcp-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
 .dshcp-copyable{position:relative;cursor:copy;border-radius:4px;transition:color .12s ease}
 .dshcp-copyable:hover{color:#7ea2ff}
@@ -118,14 +118,15 @@ window.__ModuleLoader__.load({
 @keyframes dshcp-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 @keyframes dshcp-fade{from{opacity:0}to{opacity:1}}
 .dshcp-values code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
-.dshcp-mag{width:120px;height:120px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);image-rendering:pixelated;align-self:center}
+.dshcp-blank{color:var(--dsw-alias-label-secondary)!important;opacity:.4}
+.dshcp-mag{width:100px;height:100px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);image-rendering:pixelated;align-self:center}
 .dshcp-actions{display:flex;gap:6px}
 .dshcp-btn{flex:1;height:28px;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:12px;cursor:pointer;white-space:nowrap;transition:background-color .14s ease,border-color .14s ease,transform .1s ease,opacity .14s ease}
 .dshcp-btn:hover{background:var(--dsw-alias-bg-layer-2)}
 .dshcp-btn:active,.dshcp-chip:active,.dshcp-stage-tool:active{transform:scale(.96)}
 .dshcp-btn:disabled{opacity:.5;cursor:default}
 .dshcp-btn.primary{background:var(--dsw-alias-label-primary);border-color:transparent;color:var(--dsw-alias-bg-base);font-weight:600}
-.dshcp-palette{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start}
+.dshcp-palette{display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;min-height:70px}
 .dshcp-chip{display:flex;align-items:center;gap:4px;padding:2px 6px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:var(--dsw-alias-bg-layer-2);font-size:11px;cursor:pointer;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;animation:dshcp-chip-in .2s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0) * 18ms);transition:background-color .14s ease,transform .1s ease,color .14s ease}
 .dshcp-chip i{width:8px;height:8px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.18)}
 .dshcp-muted{font-size:11px;color:var(--dsw-alias-label-secondary)}
@@ -136,11 +137,9 @@ window.__ModuleLoader__.load({
 .dshcp-trigger:hover{background:#6289ff}
 .dshcp-trigger:active{transform:scale(.94)}
 .dshcp-trigger[data-open=true]{background:#4F7CFF;color:#fff;box-shadow:0 0 0 3px rgba(79,124,255,.28)}
-.dshcp-screen{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;background:var(--dsw-alias-bg-layer-2)}
-.dshcp-screen .dshcp-swatch{width:26px;height:26px;border-radius:7px}
-.dshcp-screen .dshcp-hex{font-size:13px}
-.dshcp-screen-copy{flex:none;height:24px;padding:0 8px;border:1px solid var(--dsw-alias-border-l1);border-radius:6px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:11px;cursor:pointer}
-.dshcp-screen-copy:hover{background:var(--dsw-alias-bg-layer-2)}
+.dshcp-screen-pop{position:fixed;right:24px;bottom:104px;z-index:80;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.28);animation:dshcp-pop-in .2s cubic-bezier(.2,.8,.2,1)}
+.dshcp-screen-pop .dshcp-hex{font-size:14px}
+@keyframes dshcp-pop-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 .dshcp-stage-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
 .dshcp-stage-tool{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px);transition:background-color .14s ease,transform .1s ease,opacity .14s ease}
 .dshcp-stage-tool:hover{background:rgba(18,22,33,.95)}
@@ -167,6 +166,7 @@ window.__ModuleLoader__.load({
         error: null,
         dragging: false,
         screen: null,
+        screenError: null,
       },
       listeners: new Set(),
     }
@@ -471,10 +471,10 @@ window.__ModuleLoader__.load({
 
     async function pickFromScreen() {
       if (typeof window.EyeDropper !== 'function') {
-        patch({ open: true, error: TEXT.screenUnsupported })
+        patch({ screenError: TEXT.screenUnsupported })
         return
       }
-      patch({ open: true, error: null })
+      patch({ screenError: null })
       try {
         const result = await new window.EyeDropper().open()
         const hex = String(result.sRGBHex || '').toUpperCase()
@@ -486,7 +486,7 @@ window.__ModuleLoader__.load({
             g: parseInt(hex.slice(3, 5), 16),
             b: parseInt(hex.slice(5, 7), 16),
           },
-          error: null,
+          screenError: null,
         })
       } catch {
         // Dismissing the system loupe with Escape is not a failure.
@@ -495,30 +495,59 @@ window.__ModuleLoader__.load({
 
     /* -------------------------------------------------------------- trigger */
 
-    function Trigger() {
-      const state = useStore()
-      return h('button', {
-        type: 'button',
-        className: 'dshcp-trigger',
-        'data-open': state.open ? 'true' : 'false',
-        title: TEXT.open,
-        'aria-label': TEXT.open,
-        'aria-pressed': state.open,
-        onMouseDown: keepFocus,
-        onClick: () => patch({ open: !state.open }),
-      }, h(IconPipette))
+    function ScreenResult({ state }) {
+      const timer = React.useRef(null)
+      React.useEffect(() => {
+        if (state.screen === null) return undefined
+        window.clearTimeout(timer.current)
+        timer.current = window.setTimeout(() => patch({ screen: null }), 4200)
+        return () => window.clearTimeout(timer.current)
+      }, [state.screen])
+
+      if (state.screen === null && state.screenError === null) return null
+
+      if (state.screen === null) {
+        return h('div', { className: 'dshcp-screen-pop' },
+          h('span', { className: 'dshcp-muted' }, state.screenError),
+          h('button', {
+            type: 'button', className: 'dshcp-icon-btn', 'aria-label': TEXT.close,
+            onMouseDown: keepFocus, onClick: () => patch({ screenError: null }),
+          }, h(IconClose)),
+        )
+      }
+
+      return h('div', { className: 'dshcp-screen-pop' },
+        h('div', { className: 'dshcp-swatch', style: { width: 26, height: 26 } },
+          h('div', { className: 'dshcp-swatch-fill', style: { background: state.screen.hex } }),
+        ),
+        h('div', { style: { minWidth: 0 } },
+          h('div', { className: 'dshcp-hex' },
+            h(CopyValue, { value: state.screen.hex }, state.screen.hex),
+          ),
+          h('div', { className: 'dshcp-muted' }, TEXT.screenPick),
+        ),
+        h('button', {
+          type: 'button', className: 'dshcp-icon-btn', 'aria-label': TEXT.close,
+          onMouseDown: keepFocus, onClick: () => patch({ screen: null }),
+        }, h(IconClose)),
+      )
     }
 
-    function ScreenTrigger() {
-      return h('button', {
-        type: 'button',
-        className: 'dshcp-trigger',
-        style: { background: 'transparent', color: 'var(--dsw-alias-label-primary)', boxShadow: 'inset 0 0 0 1px var(--dsw-alias-border-l2)' },
-        title: TEXT.screenHint,
-        'aria-label': TEXT.screenHint,
-        onMouseDown: keepFocus,
-        onClick: () => { void pickFromScreen() },
-      }, h(IconCrosshair))
+    function Trigger() {
+      const state = useStore()
+      return h(React.Fragment, null,
+        h(ScreenResult, { state }),
+        h('button', {
+          type: 'button',
+          className: 'dshcp-trigger',
+          'data-open': state.open ? 'true' : 'false',
+          title: TEXT.open,
+          'aria-label': TEXT.open,
+          'aria-pressed': state.open,
+          onMouseDown: keepFocus,
+          onClick: () => patch({ open: !state.open }),
+        }, h(IconPipette)),
+      )
     }
 
     /* ---------------------------------------------------------------- panel */
@@ -683,7 +712,20 @@ window.__ModuleLoader__.load({
       const lockedPoint = state.locked !== null && state.locked.kind === 'point' ? state.locked : null
       const shownRect = ghost !== null ? { ...ghost, locked: false } : lockedRect === null ? null : { ...lockedRect, locked: true }
 
-      return h('div', { className: 'dshcp-stage' },
+      return h('div', {
+        className: 'dshcp-stage',
+        onPointerDown: (event) => {
+          if (event.target !== event.currentTarget) return
+          if (state.locked === null) return
+          patch({
+            locked: null,
+            hover: null,
+            palette: image === null ? [] : computePalette(image, null),
+            paletteScope: TEXT.paletteScopeAll,
+            message: null,
+          })
+        },
+      },
         image === null
           ? h('div', {
               className: 'dshcp-empty',
@@ -780,17 +822,6 @@ window.__ModuleLoader__.load({
           : null
 
       return h('div', { className: 'dshcp-side' },
-        state.screen === null ? null : h('div', { className: 'dshcp-screen' },
-          h('div', { className: 'dshcp-swatch' },
-            h('div', { className: 'dshcp-swatch-fill', style: { background: state.screen.hex } }),
-          ),
-          h('div', { style: { minWidth: 0, flex: 1 } },
-            h('div', { className: 'dshcp-hex' },
-              h(CopyValue, { value: state.screen.hex }, state.screen.hex),
-            ),
-            h('div', { className: 'dshcp-muted' }, TEXT.screenPick),
-          ),
-        ),
         h('div', { className: 'dshcp-swatch-row' },
           h('div', { className: 'dshcp-swatch' },
             h('div', {
@@ -810,27 +841,28 @@ window.__ModuleLoader__.load({
             ),
           ),
         ),
-        values === null ? null : h('div', { className: 'dshcp-values' },
+        h('div', { className: 'dshcp-values' },
           h('span', null, 'RGB'),
-          h(CopyValue, { value: values.rgb, className: 'dshcp-value' }, values.rgb),
+          values === null
+            ? h('code', { className: 'dshcp-blank' }, '—')
+            : h(CopyValue, { value: values.rgb, className: 'dshcp-value' }, values.rgb),
           h('span', null, 'HSL'),
-          h(CopyValue, { value: values.hsl, className: 'dshcp-value' }, values.hsl),
-          position === null ? null : [
-            h('span', { key: 'p' }, TEXT.position),
-            h('code', { key: 'v' }, `${position.x}, ${position.y}`),
-          ],
-          !isRegion ? null : [
-            h('span', { key: 'r' }, TEXT.size),
-            h('code', { key: 'rv' }, `${locked.width}×${locked.height}`),
-            h('span', { key: 's' }, TEXT.spread),
-            h('code', { key: 'sv' }, `${locked.stats.spread}`),
-          ],
+          values === null
+            ? h('code', { className: 'dshcp-blank' }, '—')
+            : h(CopyValue, { value: values.hsl, className: 'dshcp-value' }, values.hsl),
+          h('span', null, TEXT.position),
+          h('code', { className: position === null ? 'dshcp-blank' : undefined }, position === null ? '—' : `${position.x}, ${position.y}`),
+          h('span', null, TEXT.size),
+          h('code', { className: isRegion ? undefined : 'dshcp-blank' }, isRegion ? `${locked.width}×${locked.height}` : '—'),
+          h('span', null, TEXT.spread),
+          h('code', { className: isRegion ? undefined : 'dshcp-blank' }, isRegion ? `${locked.stats.spread}` : '—'),
         ),
         h(Magnifier, { image: state.image, point: magnifyAt }),
-        h('div', { className: 'dshcp-actions' },
+        h('div', { className: 'dshcp-actions', style: { alignItems: 'center' } },
           h('button', {
             type: 'button',
             className: 'dshcp-btn',
+            style: { flex: 'none', padding: '0 10px' },
             disabled: state.image === null,
             onMouseDown: keepFocus,
             onClick: () => {
@@ -845,12 +877,9 @@ window.__ModuleLoader__.load({
               })
             },
           }, TEXT.extract),
+          h('span', { className: 'dshcp-muted', style: { flex: 1, textAlign: 'right' } }, state.paletteScope ?? TEXT.paletteScopeAll),
         ),
-        state.palette.length === 0
-          ? h('div', { className: 'dshcp-muted' }, TEXT.paletteEmpty)
-          : [
-              h('div', { key: 'scope', className: 'dshcp-muted', style: { marginBottom: -4 } }, state.paletteScope ?? TEXT.paletteScopeAll),
-              h('div', { key: 'list', className: 'dshcp-palette' },
+        h('div', { className: 'dshcp-palette' },
                 state.palette.map((entry, index) => h('button', {
                   key: `${state.paletteScope}-${entry.hex}-${index}`,
                   type: 'button',
@@ -863,7 +892,7 @@ window.__ModuleLoader__.load({
                   h('i', { style: { background: entry.hex } }),
                   entry.hex,
                 )),
-              )],
+        ),
       )
     }
 
