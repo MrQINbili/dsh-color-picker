@@ -109,11 +109,12 @@ window.__ModuleLoader__.load({
 .dshcp-tag{animation:dshcp-fade .16s ease;display:inline-flex;align-items:center;gap:3px;padding:0 5px;height:15px;border-radius:999px;font-size:10px;font-weight:500;font-family:inherit}
 .dshcp-tag[data-kind=locked]{background:rgba(79,124,255,.18);color:#7ea2ff}
 .dshcp-tag[data-kind=preview]{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
+.dshcp-values code{animation:dshcp-value-in .22s cubic-bezier(.2,.8,.2,1)}
 .dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:0 9px;font-size:11.5px;line-height:1.2;color:var(--dsw-alias-label-secondary)}
 .dshcp-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
 .dshcp-label{color:inherit}
 .dshcp-hex .dshcp-copyable::after{inset:-6px -9px}
-.dshcp-copyable{position:relative;cursor:copy;transition:color .12s ease}
+.dshcp-copyable{position:relative;cursor:copy;transition:color .12s ease;animation:dshcp-value-in .22s cubic-bezier(.2,.8,.2,1)}
 .dshcp-copyable::after{content:'';position:absolute;inset:-5px -7px;border-radius:6px}
 .dshcp-copyable:hover{color:#7ea2ff}
 .dshcp-toast{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;padding:4px 11px;border-radius:7px;background:#0c0f14;border:1px solid rgba(143,176,255,.28);color:#8fb0ff;font-size:11px;font-weight:500;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;box-shadow:0 8px 22px rgba(0,0,0,.45);animation:dshcp-rise .14s ease-out}
@@ -121,6 +122,7 @@ window.__ModuleLoader__.load({
 @keyframes dshcp-panel-in{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
 @keyframes dshcp-scale-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 @keyframes dshcp-chip-in{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes dshcp-value-in{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:none}}
 @keyframes dshcp-rise{from{opacity:0;transform:translate(-50%,-4px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes dshcp-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 @keyframes dshcp-fade{from{opacity:0}to{opacity:1}}
@@ -138,6 +140,7 @@ window.__ModuleLoader__.load({
 .dshcp-chip i{width:8px;height:8px;border-radius:50%;display:block;border:1px solid rgba(0,0,0,.18)}
 .dshcp-muted{font-size:11px;color:var(--dsw-alias-label-secondary)}
 .dshcp-status{display:flex;align-items:center;gap:8px;font-size:11px;line-height:1.3;color:var(--dsw-alias-label-secondary);min-height:12px}
+.dshcp-status span{animation:dshcp-value-in .2s ease}
 .dshcp-error{color:var(--dsw-alias-state-error-primary)}
 .dshcp-spacer{flex:1}
 .dshcp-trigger{display:grid;place-items:center;width:32px;height:32px;flex:none;position:relative;z-index:1;border:none;border-radius:999px;background:var(--dsw-specific-selector,var(--dsw-alias-bg-layer-2));color:var(--dsw-alias-label-primary);cursor:pointer;transition:background-color .15s ease,transform .12s ease,box-shadow .18s ease}
@@ -878,6 +881,12 @@ window.__ModuleLoader__.load({
       const magnifyAt = isRegion
         ? { x: locked.x + Math.floor(locked.width / 2), y: locked.y + Math.floor(locked.height / 2) }
         : position
+      // 只有锁定状态变化时才重播动画；鼠标滑过时数值照常实时更新，不会闪。
+      const lockKey = locked === null
+        ? 'none'
+        : locked.kind === 'region'
+          ? `r-${locked.x}-${locked.y}-${locked.width}-${locked.height}`
+          : `p-${locked.x}-${locked.y}`
       const onLockedPoint = locked !== null
         && (hovered === null || (locked.kind === 'point' && hovered.x === locked.x && hovered.y === locked.y))
       const tag = onLockedPoint
@@ -888,6 +897,7 @@ window.__ModuleLoader__.load({
 
       return h('div', { className: 'dshcp-side' },
         h(CopyValue, {
+          key: `hex-${lockKey}`,
           value: values === null ? '' : values.hex,
           className: 'dshcp-swatch-row',
         },
@@ -908,18 +918,18 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('div', { className: 'dshcp-values' },
-          h(CopyValue, { value: values === null ? '' : values.rgb, className: 'dshcp-label' }, 'RGB'),
+          h(CopyValue, { key: `rgb-label-${lockKey}`, value: values === null ? '' : values.rgb, className: 'dshcp-label' }, 'RGB'),
           values === null
             ? h('code', { className: 'dshcp-blank' }, '—')
-            : h(CopyValue, { value: values.rgb, className: 'dshcp-value' }, values.rgb),
-          h(CopyValue, { value: values === null ? '' : values.hsl, className: 'dshcp-label' }, 'HSL'),
+            : h(CopyValue, { key: `rgb-${lockKey}`, value: values.rgb, className: 'dshcp-value' }, values.rgb),
+          h(CopyValue, { key: `hsl-label-${lockKey}`, value: values === null ? '' : values.hsl, className: 'dshcp-label' }, 'HSL'),
           values === null
             ? h('code', { className: 'dshcp-blank' }, '—')
-            : h(CopyValue, { value: values.hsl, className: 'dshcp-value' }, values.hsl),
-          h('span', null, TEXT.position),
-          h('code', { className: position === null ? 'dshcp-blank' : undefined }, position === null ? '—' : `${position.x}, ${position.y}`),
-          h('span', null, TEXT.region),
-          h('code', { className: isRegion ? undefined : 'dshcp-blank' }, isRegion ? `${locked.width}×${locked.height} · Δ${locked.stats.spread}` : '—'),
+            : h(CopyValue, { key: `hsl-${lockKey}`, value: values.hsl, className: 'dshcp-value' }, values.hsl),
+          h('span', { key: `pos-label-${lockKey}` }, TEXT.position),
+          h('code', { key: `pos-${lockKey}`, className: position === null ? 'dshcp-blank' : undefined }, position === null ? '—' : `${position.x}, ${position.y}`),
+          h('span', { key: `region-label-${lockKey}` }, TEXT.region),
+          h('code', { key: `region-${lockKey}`, className: isRegion ? undefined : 'dshcp-blank' }, isRegion ? `${locked.width}×${locked.height} · Δ${locked.stats.spread}` : '—'),
         ),
         h(Magnifier, { image: state.image, point: magnifyAt }),
         h('div', { className: 'dshcp-palette' },
