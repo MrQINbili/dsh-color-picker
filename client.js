@@ -114,10 +114,11 @@ window.__ModuleLoader__.load({
 .dshcp-values{display:flex;flex-direction:column;align-items:flex-start;font-size:11.5px;line-height:1.2;color:var(--dsw-alias-label-secondary)}
 .dshcp-vrow{display:inline-flex;align-items:baseline;gap:9px;cursor:copy;padding:1px 5px;margin:0 -5px;border-radius:4px;transition:background-color .12s ease}
 .dshcp-vrow:hover{background:rgba(127,127,127,.06)}
+.dshcp-vrow:hover .dshcp-label,.dshcp-vrow:hover .dshcp-value{color:#7ea2ff}
 .dshcp-vrow[data-plain=true]{cursor:default}
 .dshcp-vrow[data-plain=true]:hover{background:transparent}
-.dshcp-vrow[data-plain=true]:hover .dshcp-label,.dshcp-vrow[data-plain=true]:hover .dshcp-value{color:inherit}
-.dshcp-vrow:hover .dshcp-label,.dshcp-vrow:hover .dshcp-value{color:#7ea2ff}
+.dshcp-vrow[data-plain=true]:hover .dshcp-label{color:var(--dsw-alias-label-secondary)!important}
+.dshcp-vrow[data-plain=true]:hover .dshcp-value{color:var(--dsw-alias-label-primary)!important}
 .dshcp-label{flex:none;width:26px}
 .dshcp-value{flex:1;min-width:0}
 .dshcp-value{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
