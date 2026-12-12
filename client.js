@@ -1141,6 +1141,9 @@ window.__ModuleLoader__.load({
       inject: ['slots'],
       apply(ctx) {
         ctx.effect(() => {
+          // 热更新时把上一版注入的样式表清掉，否则旧规则可能盖住新的
+          const stale = document.querySelectorAll?.('style[data-dsh-plugin="dsh-color-picker"]') ?? []
+          for (const element of stale) element.remove()
           const element = document.createElement('style')
           element.setAttribute('data-dsh-plugin', 'dsh-color-picker')
           element.textContent = CSS
