@@ -279,11 +279,16 @@ window.__ModuleLoader__.load({
       }
     }
 
+    /**
+     * 统计一个区域里占比最高的几种颜色。
+     *
+     * 先按精确 RGB 计数，再把每通道差值不超过 4 的颜色并成一组——截图里的
+     * 抗锯齿和压缩噪点就是这幺来的。每组的代表色是组内像素的加权平均，所以
+     * 纯色区域只会得到一个颜色，而且它就等于整块区域的均值。
+     */
     function dominant(image, rect, count) {
       const { data } = image.pixels
-      const buckets = new Map()
-      // 全屏截图有几百万像素；隔一个取一个，自动刷新依然即时，排序结果
-      // 基本不变。
+      const exact = new Map()
       const stride = rect.width * rect.height > 400_000 ? 2 : 1
       let total = 0
       for (let y = rect.y; y < rect.y + rect.height; y += stride) {
@@ -293,31 +298,53 @@ window.__ModuleLoader__.load({
           const r = data[offset]
           const g = data[offset + 1]
           const b = data[offset + 2]
-          const key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3)
-          let bucket = buckets.get(key)
-          if (bucket === undefined) {
-            bucket = { r: 0, g: 0, b: 0, n: 0 }
-            buckets.set(key, bucket)
+          const key = (r << 16) | (g << 8) | b
+          let entry = exact.get(key)
+          if (entry === undefined) {
+            entry = { r: 0, g: 0, b: 0, n: 0 }
+            exact.set(key, entry)
           }
-          bucket.r += r
-          bucket.g += g
-          bucket.b += b
-          bucket.n += 1
+          entry.r += r
+          entry.g += g
+          entry.b += b
+          entry.n += 1
           total += 1
         }
       }
       if (total === 0) return []
-      return [...buckets.values()]
-        .sort((a, b) => b.n - a.n)
-        .slice(0, count * 2)
-        .map((bucket) => ({
-          r: Math.round(bucket.r / bucket.n),
-          g: Math.round(bucket.g / bucket.n),
-          b: Math.round(bucket.b / bucket.n),
-          share: bucket.n / total,
+
+      const sorted = [...exact.values()]
+        .map((entry) => ({
+          r: Math.round(entry.r / entry.n),
+          g: Math.round(entry.g / entry.n),
+          b: Math.round(entry.b / entry.n),
+          n: entry.n,
+          sum: { r: entry.r, g: entry.g, b: entry.b },
         }))
-        .filter((entry, index, all) => all.findIndex((other) => Math.abs(other.r - entry.r) + Math.abs(other.g - entry.g) + Math.abs(other.b - entry.b) < 20) === index)
-        .slice(0, count)
+        .sort((a, b) => b.n - a.n)
+
+      const groups = []
+      for (const entry of sorted) {
+        const near = groups.find((group) => Math.abs(group.r - entry.r) <= 4
+          && Math.abs(group.g - entry.g) <= 4
+          && Math.abs(group.b - entry.b) <= 4)
+        if (near !== undefined) {
+          near.sum.r += entry.sum.r
+          near.sum.g += entry.sum.g
+          near.sum.b += entry.sum.b
+          near.n += entry.n
+          near.r = Math.round(near.sum.r / near.n)
+          near.g = Math.round(near.sum.g / near.n)
+          near.b = Math.round(near.sum.b / near.n)
+          continue
+        }
+        if (groups.length >= count) continue
+        groups.push({ r: entry.r, g: entry.g, b: entry.b, n: entry.n, sum: { ...entry.sum } })
+      }
+
+      return groups
+        .sort((a, b) => b.n - a.n)
+        .map((group) => ({ r: group.r, g: group.g, b: group.b, share: group.n / total }))
     }
 
     /** 锁定对象对应的主色：锁的是区域就统计区域，否则统计整张图。 */
