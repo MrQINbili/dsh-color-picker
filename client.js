@@ -101,7 +101,7 @@ window.__ModuleLoader__.load({
 .dshcp-empty b{color:var(--dsw-alias-label-primary);font-weight:600;font-size:13px}
 .dshcp-empty span{display:block;font-size:12px;max-width:340px;min-height:2.6em}
 .dshcp-side{width:208px;flex:none;display:flex;flex-direction:column;gap:6px;height:100%;min-height:0}
-.dshcp-swatch-row{display:flex;align-items:center;gap:10px;cursor:copy;border-radius:8px;transition:background-color .12s ease}
+.dshcp-swatch-row{display:flex;align-items:center;gap:10px;cursor:copy;border-radius:8px;transition:background-color .12s ease;align-self:flex-start;max-width:100%}
 .dshcp-swatch-row:hover{background:rgba(127,127,127,.05)}
 .dshcp-swatch{width:40px;height:40px;flex:none;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
 .dshcp-swatch-fill{width:100%;height:100%;border-radius:9px;transition:background-color .07s linear}
@@ -116,6 +116,7 @@ window.__ModuleLoader__.load({
 .dshcp-vrow:hover{background:rgba(127,127,127,.06)}
 .dshcp-vrow[data-plain=true]{cursor:default}
 .dshcp-vrow[data-plain=true]:hover{background:transparent}
+.dshcp-vrow[data-plain=true]:hover .dshcp-label,.dshcp-vrow[data-plain=true]:hover .dshcp-value{color:inherit}
 .dshcp-vrow:hover .dshcp-label,.dshcp-vrow:hover .dshcp-value{color:#7ea2ff}
 .dshcp-label{flex:none;width:26px}
 .dshcp-value{flex:1;min-width:0}
@@ -156,8 +157,10 @@ window.__ModuleLoader__.load({
 .dshcp-trigger:active{transform:scale(.94)}
 .dshcp-trigger[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);padding:3px 8px;border-radius:6px;background:rgba(16,20,30,.96);color:#fff;font-size:11px;font-weight:400;line-height:1.4;white-space:nowrap;pointer-events:none;z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.32);animation:dshcp-fade .12s ease}
 .dshcp-trigger[data-open=true]{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2)}
-.dshcp-screen-pop{position:fixed;right:24px;bottom:104px;z-index:80;display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:#2C2C2E;border-color:rgba(255,255,255,.09);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.34);animation:dshcp-pop-in .2s cubic-bezier(.2,.8,.2,1)}
-.dshcp-screen-pop .dshcp-hex{font-size:14px}
+.dshcp-screen-pop{position:fixed;right:24px;bottom:104px;z-index:80;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:#2C2C2E;border-color:rgba(255,255,255,.09);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.34);animation:dshcp-pop-in .2s cubic-bezier(.2,.8,.2,1)}
+.dshcp-screen-pop .dshcp-hex{font-size:15px}
+.dshcp-screen-main{display:flex;align-items:center;gap:9px}
+.dshcp-screen-hint{font-size:11px;color:var(--dsw-alias-label-secondary)}
 @keyframes dshcp-pop-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 .dshcp-stage-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
 .dshcp-stage-tool{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px);transition:background-color .14s ease,transform .1s ease,opacity .14s ease}
@@ -579,15 +582,13 @@ window.__ModuleLoader__.load({
         state.screen === null
           ? h('span', { className: 'dshcp-muted' }, state.screenError)
           : [
-              h('div', { key: 'sw', className: 'dshcp-swatch', style: { width: 26, height: 26 } },
-                h('div', { className: 'dshcp-swatch-fill', style: { background: state.screen.hex } }),
-              ),
-              h('div', { key: 'text', style: { minWidth: 0 } },
-                h('div', { className: 'dshcp-hex' },
-                  h(CopyValue, { value: state.screen.hex }, state.screen.hex),
+              h('div', { key: 'main', className: 'dshcp-screen-main' },
+                h('div', { className: 'dshcp-swatch', style: { width: 24, height: 24 } },
+                  h('div', { className: 'dshcp-swatch-fill', style: { background: state.screen.hex } }),
                 ),
-                h('div', { className: 'dshcp-muted' }, TEXT.screenCopied),
+                h(CopyValue, { value: state.screen.hex, className: 'dshcp-hex' }, state.screen.hex),
               ),
+              h('div', { key: 'hint', className: 'dshcp-screen-hint' }, TEXT.screenCopied),
             ],
       )
     }
@@ -921,7 +922,7 @@ window.__ModuleLoader__.load({
               style: { background: values === null ? 'transparent' : values.hex },
             }),
           ),
-          h('div', { style: { minWidth: 0, flex: 1 } },
+          h('div', { style: { minWidth: 0 } },
             h('div', { className: 'dshcp-hex' },
               values === null ? h('small', null, TEXT.noPickYet) : values.hex,
             ),
