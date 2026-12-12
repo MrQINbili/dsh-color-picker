@@ -109,12 +109,17 @@ window.__ModuleLoader__.load({
 .dshcp-tag{animation:dshcp-fade .16s ease;display:inline-flex;align-items:center;gap:3px;padding:0 5px;height:15px;border-radius:999px;font-size:10px;font-weight:500;font-family:inherit}
 .dshcp-tag[data-kind=locked]{background:rgba(79,124,255,.18);color:#7ea2ff}
 .dshcp-tag[data-kind=preview]{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
-.dshcp-values code{animation:dshcp-value-in .12s ease-out}
-.dshcp-values{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 9px;font-size:11.5px;line-height:1.2;color:var(--dsw-alias-label-secondary)}
-.dshcp-value{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
+.dshcp-values code{}
+.dshcp-values{display:flex;flex-direction:column;font-size:11.5px;line-height:1.2;color:var(--dsw-alias-label-secondary)}
+.dshcp-vrow{display:flex;align-items:baseline;gap:9px;cursor:copy}
+.dshcp-vrow[data-plain=true]{cursor:default}
+.dshcp-vrow:hover .dshcp-label,.dshcp-vrow:hover .dshcp-value{color:#7ea2ff}
+.dshcp-label{flex:none;width:26px}
+.dshcp-value{flex:1;min-width:0}
+.dshcp-value{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
 .dshcp-hot{color:#7ea2ff!important}
 .dshcp-label{color:inherit}
-.dshcp-copyable{position:relative;cursor:copy;transition:color .12s ease;animation:dshcp-value-in .12s ease-out}
+.dshcp-copyable{position:relative;cursor:copy;transition:color .12s ease;}
 .dshcp-copyable:hover{color:#7ea2ff}
 .dshcp-toast{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;padding:4px 11px;border-radius:7px;background:#0c0f14;border:1px solid rgba(143,176,255,.28);color:#8fb0ff;font-size:11px;font-weight:500;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;box-shadow:0 8px 22px rgba(0,0,0,.45);animation:dshcp-rise .14s ease-out}
 .dshcp-toast::after{content:'';position:absolute;bottom:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-bottom-color:#0c0f14}
@@ -125,7 +130,6 @@ window.__ModuleLoader__.load({
 @keyframes dshcp-rise{from{opacity:0;transform:translate(-50%,-4px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes dshcp-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 @keyframes dshcp-fade{from{opacity:0}to{opacity:1}}
-.dshcp-values code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
 .dshcp-blank{color:var(--dsw-alias-label-secondary)!important;opacity:.4}
 .dshcp-mag{width:68px;height:68px;border-radius:8px;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);image-rendering:pixelated;align-self:center;flex:none}
 .dshcp-actions{display:flex;gap:6px}
@@ -887,7 +891,6 @@ window.__ModuleLoader__.load({
       const magnifyAt = isRegion
         ? { x: locked.x + Math.floor(locked.width / 2), y: locked.y + Math.floor(locked.height / 2) }
         : position
-      const [hot, setHot] = React.useState(null)
       // 只有锁定状态变化时才重播动画；鼠标滑过时数值照常实时更新，不会闪。
       const lockKey = locked === null
         ? 'none'
@@ -903,12 +906,11 @@ window.__ModuleLoader__.load({
           : null
 
       return h('div', { className: 'dshcp-side' },
-        h('div', { className: 'dshcp-swatch-row' },
-          h(CopyValue, {
-            key: `swatch-${values === null ? '' : values.hex}`,
-            value: locked === null || values === null ? '' : values.hex,
-            className: 'dshcp-swatch',
-          },
+        h(CopyValue, {
+          value: locked === null || values === null ? '' : values.hex,
+          className: 'dshcp-swatch-row',
+        },
+          h('div', { className: 'dshcp-swatch' },
             h('div', {
               className: 'dshcp-swatch-fill',
               style: { background: values === null ? 'transparent' : values.hex },
@@ -916,13 +918,7 @@ window.__ModuleLoader__.load({
           ),
           h('div', { style: { minWidth: 0, flex: 1 } },
             h('div', { className: 'dshcp-hex' },
-              values === null
-                ? h('small', null, TEXT.noPickYet)
-                : h(CopyValue, {
-                    key: `hex-${values.hex}`,
-                    value: locked === null ? '' : values.hex,
-                    className: 'dshcp-hex-text',
-                  }, values.hex),
+              values === null ? h('small', null, TEXT.noPickYet) : values.hex,
             ),
             h('div', { className: 'dshcp-muted', style: { display: 'flex', alignItems: 'center', gap: 6 } },
               tag,
@@ -932,37 +928,27 @@ window.__ModuleLoader__.load({
         ),
         h('div', { className: 'dshcp-values' },
           h(CopyValue, {
-            key: 'rgb-label',
             value: locked === null || values === null ? '' : values.rgb,
-            className: 'dshcp-label',
-            onHover: (on) => setHot(on ? 'rgb' : null),
-          }, 'RGB'),
-          values === null
-            ? h('code', { className: 'dshcp-blank' }, '—')
-            : h(CopyValue, {
-                key: `rgb-${values === null ? '' : values.rgb}`,
-                value: locked === null ? '' : values.rgb,
-                className: `dshcp-value${hot === 'rgb' ? ' dshcp-hot' : ''}`,
-                onHover: (on) => setHot(on ? 'rgb' : null),
-              }, values.rgb),
+            className: 'dshcp-vrow',
+          },
+            h('span', { className: 'dshcp-label' }, 'RGB'),
+            h('span', { className: values === null ? 'dshcp-value dshcp-blank' : 'dshcp-value' }, values === null ? '—' : values.rgb),
+          ),
           h(CopyValue, {
-            key: 'hsl-label',
             value: locked === null || values === null ? '' : values.hsl,
-            className: 'dshcp-label',
-            onHover: (on) => setHot(on ? 'hsl' : null),
-          }, 'HSL'),
-          values === null
-            ? h('code', { className: 'dshcp-blank' }, '—')
-            : h(CopyValue, {
-                key: `hsl-${values === null ? '' : values.hsl}`,
-                value: locked === null ? '' : values.hsl,
-                className: `dshcp-value${hot === 'hsl' ? ' dshcp-hot' : ''}`,
-                onHover: (on) => setHot(on ? 'hsl' : null),
-              }, values.hsl),
-          h('span', { key: `pos-label-${lockKey}` }, TEXT.position),
-          h('code', { key: `pos-${lockKey}`, className: position === null ? 'dshcp-blank' : undefined }, position === null ? '—' : `${position.x}, ${position.y}`),
-          h('span', { key: `region-label-${lockKey}` }, TEXT.region),
-          h('code', { key: `region-${lockKey}`, className: isRegion ? undefined : 'dshcp-blank' }, isRegion ? `${locked.width}×${locked.height} · Δ${locked.stats.spread}` : '—'),
+            className: 'dshcp-vrow',
+          },
+            h('span', { className: 'dshcp-label' }, 'HSL'),
+            h('span', { className: values === null ? 'dshcp-value dshcp-blank' : 'dshcp-value' }, values === null ? '—' : values.hsl),
+          ),
+          h('div', { className: 'dshcp-vrow', 'data-plain': 'true' },
+            h('span', { className: 'dshcp-label' }, TEXT.position),
+            h('span', { className: position === null ? 'dshcp-value dshcp-blank' : 'dshcp-value' }, position === null ? '—' : `${position.x}, ${position.y}`),
+          ),
+          h('div', { className: 'dshcp-vrow', 'data-plain': 'true' },
+            h('span', { className: 'dshcp-label' }, TEXT.region),
+            h('span', { className: isRegion ? 'dshcp-value' : 'dshcp-value dshcp-blank' }, isRegion ? `${locked.width}×${locked.height} · Δ${locked.stats.spread}` : '—'),
+          ),
         ),
         h(Magnifier, { image: state.image, point: magnifyAt }),
         h('div', { className: 'dshcp-palette' },
