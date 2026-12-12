@@ -103,19 +103,20 @@ window.__ModuleLoader__.load({
 .dshcp-side{width:208px;flex:none;display:flex;flex-direction:column;gap:6px;height:100%;min-height:0}
 .dshcp-swatch-row{display:flex;align-items:center;gap:10px}
 .dshcp-swatch{width:40px;height:40px;flex:none;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
-.dshcp-swatch-fill{width:100%;height:100%;border-radius:9px;transition:background-color .16s ease}
-.dshcp-hex{display:flex;align-items:center;gap:6px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:600;letter-spacing:.02em}
+.dshcp-swatch-fill{width:100%;height:100%;border-radius:9px;transition:background-color .07s linear}
+.dshcp-hex{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:600;letter-spacing:.02em}
 .dshcp-hex small{font-size:11px;font-weight:400;color:var(--dsw-alias-label-secondary)}
 .dshcp-tag{animation:dshcp-fade .16s ease;display:inline-flex;align-items:center;gap:3px;padding:0 5px;height:15px;border-radius:999px;font-size:10px;font-weight:500;font-family:inherit}
 .dshcp-tag[data-kind=locked]{background:rgba(79,124,255,.18);color:#7ea2ff}
 .dshcp-tag[data-kind=preview]{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
 .dshcp-values code{animation:dshcp-value-in .22s cubic-bezier(.2,.8,.2,1)}
 .dshcp-values{display:grid;grid-template-columns:auto 1fr;gap:0 9px;font-size:11.5px;line-height:1.2;color:var(--dsw-alias-label-secondary)}
-.dshcp-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--dsw-alias-label-primary)}
+.dshcp-value{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;color:var(--dsw-alias-label-primary)}
+.dshcp-hot{color:#7ea2ff!important}
 .dshcp-label{color:inherit}
-.dshcp-hex .dshcp-copyable::after{inset:-6px -9px}
+.dshcp-hex .dshcp-copyable::after{inset:0 -12px}
 .dshcp-copyable{position:relative;cursor:copy;transition:color .12s ease;animation:dshcp-value-in .22s cubic-bezier(.2,.8,.2,1)}
-.dshcp-copyable::after{content:'';position:absolute;inset:-5px -7px;border-radius:6px}
+.dshcp-copyable::after{content:'';position:absolute;inset:0 -10px;border-radius:4px}
 .dshcp-copyable:hover{color:#7ea2ff}
 .dshcp-toast{position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);white-space:nowrap;padding:4px 11px;border-radius:7px;background:#0c0f14;border:1px solid rgba(143,176,255,.28);color:#8fb0ff;font-size:11px;font-weight:500;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;box-shadow:0 8px 22px rgba(0,0,0,.45);animation:dshcp-rise .14s ease-out}
 .dshcp-toast::after{content:'';position:absolute;bottom:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-bottom-color:#0c0f14}
@@ -476,7 +477,7 @@ window.__ModuleLoader__.load({
     const keepFocus = (event) => { event.preventDefault() }
 
     /** 点一下就复制，并在数值上方（放不下时下方）冒一个「已复制参数」气泡。 */
-    function CopyValue({ value, children, className, style }) {
+    function CopyValue({ value, children, className, style, onHover }) {
       const [done, setDone] = React.useState(false)
       const timer = React.useRef(null)
       React.useEffect(() => () => window.clearTimeout(timer.current), [])
@@ -495,6 +496,8 @@ window.__ModuleLoader__.load({
         title: TEXT.copyHint,
         role: 'button',
         onMouseDown: keepFocus,
+        onMouseEnter: () => onHover?.(true),
+        onMouseLeave: () => onHover?.(false),
         onClick: () => { void onClick() },
       },
         children,
@@ -881,6 +884,7 @@ window.__ModuleLoader__.load({
       const magnifyAt = isRegion
         ? { x: locked.x + Math.floor(locked.width / 2), y: locked.y + Math.floor(locked.height / 2) }
         : position
+      const [hot, setHot] = React.useState(null)
       // 只有锁定状态变化时才重播动画；鼠标滑过时数值照常实时更新，不会闪。
       const lockKey = locked === null
         ? 'none'
@@ -898,7 +902,7 @@ window.__ModuleLoader__.load({
       return h('div', { className: 'dshcp-side' },
         h(CopyValue, {
           key: `hex-${lockKey}`,
-          value: values === null ? '' : values.hex,
+          value: locked === null || values === null ? '' : values.hex,
           className: 'dshcp-swatch-row',
         },
           h('div', { className: 'dshcp-swatch' },
@@ -918,14 +922,34 @@ window.__ModuleLoader__.load({
           ),
         ),
         h('div', { className: 'dshcp-values' },
-          h(CopyValue, { key: `rgb-label-${lockKey}`, value: values === null ? '' : values.rgb, className: 'dshcp-label' }, 'RGB'),
+          h(CopyValue, {
+            key: `rgb-label-${lockKey}`,
+            value: locked === null || values === null ? '' : values.rgb,
+            className: 'dshcp-label',
+            onHover: (on) => setHot(on ? 'rgb' : null),
+          }, 'RGB'),
           values === null
             ? h('code', { className: 'dshcp-blank' }, '—')
-            : h(CopyValue, { key: `rgb-${lockKey}`, value: values.rgb, className: 'dshcp-value' }, values.rgb),
-          h(CopyValue, { key: `hsl-label-${lockKey}`, value: values === null ? '' : values.hsl, className: 'dshcp-label' }, 'HSL'),
+            : h(CopyValue, {
+                key: `rgb-${lockKey}`,
+                value: locked === null ? '' : values.rgb,
+                className: `dshcp-value${hot === 'rgb' ? ' dshcp-hot' : ''}`,
+                onHover: (on) => setHot(on ? 'rgb' : null),
+              }, values.rgb),
+          h(CopyValue, {
+            key: `hsl-label-${lockKey}`,
+            value: locked === null || values === null ? '' : values.hsl,
+            className: 'dshcp-label',
+            onHover: (on) => setHot(on ? 'hsl' : null),
+          }, 'HSL'),
           values === null
             ? h('code', { className: 'dshcp-blank' }, '—')
-            : h(CopyValue, { key: `hsl-${lockKey}`, value: values.hsl, className: 'dshcp-value' }, values.hsl),
+            : h(CopyValue, {
+                key: `hsl-${lockKey}`,
+                value: locked === null ? '' : values.hsl,
+                className: `dshcp-value${hot === 'hsl' ? ' dshcp-hot' : ''}`,
+                onHover: (on) => setHot(on ? 'hsl' : null),
+              }, values.hsl),
           h('span', { key: `pos-label-${lockKey}` }, TEXT.position),
           h('code', { key: `pos-${lockKey}`, className: position === null ? 'dshcp-blank' : undefined }, position === null ? '—' : `${position.x}, ${position.y}`),
           h('span', { key: `region-label-${lockKey}` }, TEXT.region),
