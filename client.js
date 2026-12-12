@@ -688,9 +688,12 @@ window.__ModuleLoader__.load({
             patch({ message: TEXT.regionTooSmall })
             return
           }
+          const lockedRegion = { kind: 'region', ...rect, color: stats.mean, stats }
           patch({
-            locked: { kind: 'region', ...rect, color: stats.mean, stats },
+            locked: lockedRegion,
             hover: null,
+            palette: computePalette(image, lockedRegion),
+            paletteScope: `${TEXT.paletteScopeRegion} ${rect.width}×${rect.height}`,
             message: `${TEXT.regionSample} ${rect.width}×${rect.height}`,
           })
           return
