@@ -157,10 +157,10 @@ window.__ModuleLoader__.load({
 .dshcp-trigger:active{transform:scale(.94)}
 .dshcp-trigger[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);padding:3px 8px;border-radius:6px;background:rgba(16,20,30,.96);color:#fff;font-size:11px;font-weight:400;line-height:1.4;white-space:nowrap;pointer-events:none;z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.32);animation:dshcp-fade .12s ease}
 .dshcp-trigger[data-open=true]{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2)}
-.dshcp-screen-pop{position:fixed;right:24px;bottom:104px;z-index:80;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:8px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:#2C2C2E;border-color:rgba(255,255,255,.09);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.34);animation:dshcp-pop-in .2s cubic-bezier(.2,.8,.2,1)}
+.dshcp-screen-pop{position:fixed;right:24px;bottom:104px;z-index:80;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:6px 10px 7px;border-radius:12px;border:1px solid rgba(255,255,255,.09);background:#2C2C2E;border-color:rgba(255,255,255,.09);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.34);animation:dshcp-pop-in .2s cubic-bezier(.2,.8,.2,1)}
 .dshcp-screen-pop .dshcp-hex{font-size:15px}
-.dshcp-screen-main{display:flex;align-items:center;gap:9px}
-.dshcp-screen-hint{font-size:11px;color:var(--dsw-alias-label-secondary)}
+.dshcp-screen-main{display:flex;align-items:flex-end;gap:8px}
+.dshcp-screen-hint{font-size:11px;line-height:1.2;color:var(--dsw-alias-label-secondary)}
 @keyframes dshcp-pop-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
 .dshcp-stage-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
 .dshcp-stage-tool{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px);transition:background-color .14s ease,transform .1s ease,opacity .14s ease}
@@ -583,7 +583,7 @@ window.__ModuleLoader__.load({
           ? h('span', { className: 'dshcp-muted' }, state.screenError)
           : [
               h('div', { key: 'main', className: 'dshcp-screen-main' },
-                h('div', { className: 'dshcp-swatch', style: { width: 24, height: 24 } },
+                h('div', { className: 'dshcp-swatch', style: { width: 22, height: 22 } },
                   h('div', { className: 'dshcp-swatch-fill', style: { background: state.screen.hex } }),
                 ),
                 h(CopyValue, { value: state.screen.hex, className: 'dshcp-hex' }, state.screen.hex),
