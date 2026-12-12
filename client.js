@@ -143,7 +143,7 @@ window.__ModuleLoader__.load({
 .dshcp-screen-pop{position:fixed;right:24px;bottom:104px;z-index:80;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.28);animation:dshcp-pop-in .2s cubic-bezier(.2,.8,.2,1)}
 .dshcp-screen-pop .dshcp-hex{font-size:14px}
 @keyframes dshcp-pop-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
-".dshcp-stage-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
+.dshcp-stage-tools{position:absolute;top:8px;right:8px;display:flex;gap:4px;z-index:2}
 .dshcp-stage-tool{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px);transition:background-color .14s ease,transform .1s ease,opacity .14s ease}
 .dshcp-stage-tool:hover{background:rgba(18,22,33,.95)}
 .dshcp-dropmask{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:rgba(20,26,40,.72);color:#fff;font-size:12px;pointer-events:none;z-index:5}
@@ -595,7 +595,7 @@ window.__ModuleLoader__.load({
           0, 0, canvas.width, canvas.height,
         )
         const cell = canvas.width / span
-        context.strokeStyle = 'rgba(255,255,255,0.32)'
+        context.strokeStyle = 'rgba(255,255,255,0.12)'
         context.lineWidth = 1
         for (let i = 1; i < span; i += 1) {
           context.beginPath()

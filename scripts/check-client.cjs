@@ -52,7 +52,26 @@ mod.apply({
   },
 })
 
+// 粗查样式表：模板字符串被误闭合时，后面的规则会整段失效却没人报错
 let failures = 0
+const source = fs.readFileSync(file, 'utf8')
+const cssMatch = source.match(/const CSS = `([\s\S]*?)`\n/)
+if (cssMatch === null) {
+  console.log('CSS 模板字符串没找到')
+  failures += 1
+} else {
+  const css = cssMatch[1]
+  const open = (css.match(/\{/g) ?? []).length
+  const close = (css.match(/\}/g) ?? []).length
+  if (open !== close) {
+    console.log('CSS 括号不配对：{ ' + open + ' } ' + close)
+    failures += 1
+  }
+  if (/^\s*"/m.test(css)) {
+    console.log('CSS 里出现行首引号，模板字符串可能被提前截断')
+    failures += 1
+  }
+}
 for (const [id, component] of components) {
   try {
     component({})
