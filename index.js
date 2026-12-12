@@ -1,8 +1,8 @@
 /**
- * Host half of the color picker: a `pick_color` tool that reads real pixel
- * values from a screenshot instead of letting the model guess a shade.
+ * 取色器的宿主侧：提供 `pick_color` 工具，直接读截图里的真实像素值，
+ * 而不是让模型去猜一个近似色。
  *
- * Everything runs locally; no image leaves the machine.
+ * 全部在本机完成，图片不会离开这台机器。
  */
 
 import { readFile, stat } from 'node:fs/promises'
@@ -21,17 +21,17 @@ import {
 } from './lib/color.js'
 import { decodeImage } from './lib/image.js'
 
-/** Services this plugin needs before it activates. */
+/** 插件激活前必须就位的服务。 */
 export const inject = ['tools']
 
-/** Recent user text per session, used to decide whether a color was actually requested. */
+/** 按会话记录最近几轮用户说的话，用来判断用户到底有没有要求取色。 */
 const recentUserText = new Map()
 
-/** Words that mean the user wants a color value, not a description of the picture. */
+/** 这些词表示用户要的是颜色值，而不是让你描述画面。 */
 const COLOR_INTENT = /(颜色|色值|色号|取色|吸色|吸管|配色|主色|色调|色相|色差|背景色|文字色|描边色|填充色|hex|rgb|rgba|hsl|hsla|color|colour|palette|tint|shade|#[0-9a-f]{3,8}\b)/i
 
 /**
- * Remember what the user last asked for.
+ * 记住用户最近说了什么。
  * @param {string} agentId
  * @param {readonly any[]} messages
  */
@@ -52,15 +52,15 @@ function recordUserText(agentId, messages) {
   if (texts.length > 0) recentUserText.set(agentId, texts)
 }
 
-/** Default number of dominant colors. */
+/** 主色默认取几个。 */
 const DEFAULT_COUNT = 6
-/** Default grid resolution for the overview mode. */
+/** 网格模式默认切几格。 */
 const DEFAULT_GRID = 8
-/** Upper bound on a single grid side. */
+/** 网格单边的上限。 */
 const MAX_GRID = 24
 
 /**
- * Build one color record for the model.
+ * 组装一条给模型看的颜色记录。
  * @param {{ r: number, g: number, b: number, a: number }} color
  * @returns {Record<string, unknown>}
  */
@@ -79,7 +79,7 @@ function describeColor(color) {
 }
 
 /**
- * Resolve the requested image to bytes on disk.
+ * 把请求的图片解析成磁盘上的字节。
  * @param {string | undefined} requested
  * @param {string} cwd
  * @returns {Promise<{ path: string, buffer: Buffer, source: string, modified?: number }>}
@@ -108,7 +108,7 @@ async function resolveImage(requested, cwd) {
 }
 
 /**
- * Translate model-supplied coordinates into pixels.
+ * 把模型给的坐标换算成像素。
  * @param {number} value
  * @param {number} extent
  * @param {'pixel' | 'relative'} space
@@ -120,7 +120,7 @@ function toPixel(value, extent, space) {
 }
 
 /**
- * Translate a 0–1 length into pixels.
+ * 把 0–1 的长度换算成像素。
  * @param {number} value
  * @param {number} extent
  * @param {'pixel' | 'relative'} space
@@ -132,7 +132,7 @@ function toLength(value, extent, space) {
 }
 
 /**
- * Validate and normalize the tool arguments.
+ * 校验并归一化工具参数。
  * @param {unknown} raw
  * @returns {{
  *   image: string | undefined,
@@ -200,7 +200,7 @@ function parseArgs(raw) {
 }
 
 /**
- * Format a compact model-facing summary of one tool result.
+ * 把一次调用的结果排成给模型看的紧凑文本。
  * @param {Record<string, any>} value
  * @returns {string}
  */
@@ -248,12 +248,12 @@ function formatValue(value) {
 }
 
 /**
- * Create the tool definition, bound to the plugin context.
+ * 创建工具定义，绑定到插件上下文。
  * @param {any} ctx
  */
 function createDefinition(ctx) {
   /**
-   * Resolve the session workspace so relative paths mean what the user sees.
+   * 解析会话工作目录，好让相对路径和用户看到的一致。
    * @param {{ agent?: { id: string } }} exec
    * @returns {Promise<string>}
    */
@@ -473,7 +473,7 @@ function createDefinition(ctx) {
 }
 
 /**
- * Register the tool.
+ * 注册工具。
  * @param {any} ctx
  */
 export function apply(ctx) {

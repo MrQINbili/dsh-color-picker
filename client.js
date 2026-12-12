@@ -7,7 +7,7 @@ window.__ModuleLoader__.load({
     const ZH = /^zh/i.test((typeof navigator !== 'undefined' && navigator.language) || '')
     const TEXT = ZH
       ? {
-          open: '取色器',
+          open: '打开取色器面板',
           close: '关闭',
           title: '取色器',
           hint: '拖入截图、粘贴剪贴板或选择文件',
@@ -35,12 +35,12 @@ window.__ModuleLoader__.load({
           decodeFailed: '这张图读不出来',
           dragHint: '拖到取色器里松开',
           screenPick: '屏幕取色',
-          screenHint: '吸取屏幕任意位置的颜色',
+          screenHint: '吸取屏幕上的颜色',
           screenUnsupported: '这个环境不支持屏幕取色，请把截图拖进面板',
           screenCancelled: '',
         }
       : {
-          open: 'Color picker',
+          open: 'Open the color picker',
           close: 'Close',
           title: 'Color picker',
           hint: 'Drop a screenshot, paste the clipboard, or choose a file',
@@ -68,7 +68,7 @@ window.__ModuleLoader__.load({
           decodeFailed: 'This image could not be read',
           dragHint: 'Drop it into the picker',
           screenPick: 'Screen pick',
-          screenHint: 'Pick a color anywhere on screen',
+          screenHint: 'Pick a color from the screen',
           screenUnsupported: 'Screen picking is unavailable here; drop a screenshot into the panel instead',
           screenCancelled: '',
         }
@@ -92,12 +92,12 @@ window.__ModuleLoader__.load({
 .dshcp-ghost{position:absolute;pointer-events:none;border:1px solid rgba(255,255,255,.95);box-shadow:0 0 0 1px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.35);background:rgba(79,124,255,.22)}
 .dshcp-ghost[data-locked=true]{animation:dshcp-fade .14s ease-out;background:rgba(79,124,255,.14);border-style:dashed}
 .dshcp-pin{animation:dshcp-pop .16s ease-out;position:absolute;pointer-events:none;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 0 0 3px rgba(79,124,255,.35)}
-.dshcp-empty{display:flex;flex-direction:column;cursor:pointer;align-items:center;justify-content:center;gap:6px;padding:24px;text-align:center;color:var(--dsw-alias-label-secondary)}
+.dshcp-empty{display:flex;flex-direction:column;cursor:pointer;align-items:center;justify-content:center;gap:6px;padding:24px;width:100%;height:100%;box-sizing:border-box;border-radius:10px;text-align:center;color:var(--dsw-alias-label-secondary)}
 .dshcp-empty{transition:background-color .16s ease}
 .dshcp-empty:hover{background:rgba(127,127,127,.08)}
 .dshcp-empty:hover b{color:#7ea2ff}
 .dshcp-empty b{color:var(--dsw-alias-label-primary);font-weight:600;font-size:13px}
-.dshcp-empty span{font-size:12px;max-width:340px}
+.dshcp-empty span{display:block;font-size:12px;max-width:340px;min-height:2.6em}
 .dshcp-side{width:216px;flex:none;display:flex;flex-direction:column;gap:7px;height:100%}
 .dshcp-swatch-row{display:flex;align-items:center;gap:10px}
 .dshcp-swatch{width:40px;height:40px;flex:none;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
@@ -135,10 +135,11 @@ window.__ModuleLoader__.load({
 .dshcp-status{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dsw-alias-label-secondary);min-height:14px}
 .dshcp-error{color:var(--dsw-alias-state-error-primary)}
 .dshcp-spacer{flex:1}
-.dshcp-trigger{display:grid;place-items:center;width:32px;height:32px;flex:none;position:relative;z-index:1;border:none;border-radius:999px;background:#4F7CFF;color:#fff;cursor:pointer;transition:background-color .15s ease,transform .12s ease,box-shadow .18s ease}
-.dshcp-trigger:hover{background:#6289ff}
+.dshcp-trigger{display:grid;place-items:center;width:32px;height:32px;flex:none;position:relative;z-index:1;border:none;border-radius:999px;background:var(--dsw-specific-selector,var(--dsw-alias-bg-layer-2));color:var(--dsw-alias-label-primary);cursor:pointer;transition:background-color .15s ease,transform .12s ease,box-shadow .18s ease}
+.dshcp-trigger:hover{background:var(--dsw-alias-bg-layer-1)}
 .dshcp-trigger:active{transform:scale(.94)}
-.dshcp-trigger[data-open=true]{background:#4F7CFF;color:#fff;box-shadow:0 0 0 3px rgba(79,124,255,.28)}
+.dshcp-trigger[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);padding:3px 8px;border-radius:6px;background:rgba(16,20,30,.96);color:#fff;font-size:11px;font-weight:400;line-height:1.4;white-space:nowrap;pointer-events:none;z-index:9;box-shadow:0 4px 14px rgba(0,0,0,.32);animation:dshcp-fade .12s ease}
+.dshcp-trigger[data-open=true]{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l2)}
 .dshcp-screen-pop{position:fixed;right:24px;bottom:104px;z-index:80;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 10px 28px rgba(0,0,0,.28);animation:dshcp-pop-in .2s cubic-bezier(.2,.8,.2,1)}
 .dshcp-screen-pop .dshcp-hex{font-size:14px}
 @keyframes dshcp-pop-in{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
@@ -152,9 +153,9 @@ window.__ModuleLoader__.load({
 
     /* ---------------------------------------------------------------- store */
 
-    // One store per window, not per module instance: a hot reload then keeps
-    // the previous panel's state and subscribers in agreement instead of
-    // leaving a stale component watching a store nobody updates.
+    // 一个窗口只留一份状态，而不是每个模块实例各一份：热更新后旧面板的
+    // 状态和订阅者仍然指向同一份数据，不会出现「组件盯着一个没人更新的
+    // store」这种分裂。
     const SHARED_KEY = '__dshColorPickerShared'
     const shared = (typeof window !== 'undefined' && window[SHARED_KEY]) || {
       store: {
@@ -281,8 +282,8 @@ window.__ModuleLoader__.load({
     function dominant(image, rect, count) {
       const { data } = image.pixels
       const buckets = new Map()
-      // A full-screen screenshot is a few million pixels; sampling every other
-      // pixel keeps the automatic refresh instant without changing the ranking.
+      // 全屏截图有几百万像素；隔一个取一个，自动刷新依然即时，排序结果
+      // 基本不变。
       const stride = rect.width * rect.height > 400_000 ? 2 : 1
       let total = 0
       for (let y = rect.y; y < rect.y + rect.height; y += stride) {
@@ -319,7 +320,7 @@ window.__ModuleLoader__.load({
         .slice(0, count)
     }
 
-    /** Dominant colors for what is locked: a region, or the whole image. */
+    /** 锁定对象对应的主色：锁的是区域就统计区域，否则统计整张图。 */
     function computePalette(image, locked, count = 8) {
       if (image === null) return []
       if (locked !== null && locked.kind === 'point') {
@@ -436,9 +437,10 @@ window.__ModuleLoader__.load({
       )
     }
 
-    /** Keep the composer focused: a button that takes focus kills Cmd+C/Cmd+V there. */
+    /** 保住输入框焦点：按钮一旦抢走焦点，聊天框里的 ⌘C/⌘V 就失效了。 */
     const keepFocus = (event) => { event.preventDefault() }
 
+    /** 点一下就复制，并在数值上方（放不下时下方）冒一个「已复制参数」气泡。 */
     function CopyValue({ value, children, className, style }) {
       const [done, setDone] = React.useState(false)
       const timer = React.useRef(null)
@@ -471,6 +473,7 @@ window.__ModuleLoader__.load({
       }
     }
 
+    /** 调系统取色器吸屏幕上的颜色，结果交给右下角的小卡片，不打开面板。 */
     async function pickFromScreen() {
       if (typeof window.EyeDropper !== 'function') {
         patch({ screenError: TEXT.screenUnsupported })
@@ -491,7 +494,7 @@ window.__ModuleLoader__.load({
           screenError: null,
         })
       } catch {
-        // Dismissing the system loupe with Escape is not a failure.
+        // 用 Esc 关掉系统取色器不算失败，静默即可。
       }
     }
 
@@ -542,6 +545,7 @@ window.__ModuleLoader__.load({
         h('button', {
           type: 'button',
           className: 'dshcp-trigger',
+          'data-tip': TEXT.open,
           'data-open': state.open ? 'true' : 'false',
           title: TEXT.open,
           'aria-label': TEXT.open,
@@ -556,6 +560,7 @@ window.__ModuleLoader__.load({
       return h('button', {
         type: 'button',
         className: 'dshcp-trigger',
+        'data-tip': TEXT.screenHint,
         style: {
           background: 'transparent',
           color: 'var(--dsw-alias-label-primary)',
@@ -702,7 +707,7 @@ window.__ModuleLoader__.load({
 
       const onLeave = () => {
         if (dragRef.current !== null) return
-        // Leaving the image drops the live preview, so a locked sample shows again.
+        // 离开图片就撤掉实时预览，于是又显示回锁定那个点的值。
         patch({ hover: null })
       }
 
@@ -825,7 +830,7 @@ window.__ModuleLoader__.load({
             hsl: hslText(color.r, color.g, color.b),
           }
 
-      // A region only reports its size and spread while it is what you see.
+      // 只有「当前看到的就是这个区域」时，才报它的尺寸和色差。
       const isRegion = hovered === null && locked !== null && locked.kind === 'region'
       const position = shown === null ? null : { x: shown.x, y: shown.y }
       const magnifyAt = isRegion
@@ -924,8 +929,8 @@ window.__ModuleLoader__.load({
             && event.clientY >= rect.top && event.clientY <= rect.bottom
         }
 
-        // Drops land in the picker only while the pointer is over it; anywhere
-        // else the composer keeps its own drop target, so neither path breaks.
+        // 只有当指针在面板上时，文件拖拽才归取色器；落在别处照旧交给
+        // 聊天框，两边都不会坏。
         const onDragOver = (event) => {
           if (!isFileDrag(event)) return
           if (!insidePanel(event)) {
@@ -961,8 +966,7 @@ window.__ModuleLoader__.load({
             readImageFile(file, setImage, (error) => patch({ error: error.message }))
           }
         }
-        // While the picker is open a pasted image goes to the picker. Text is
-        // left alone, so the composer keeps working normally.
+        // 面板开着时，粘贴的图片进面板；纯文本完全不拦，聊天框照常可用。
         const onPaste = (event) => {
           const items = event.clipboardData?.items
           if (!items) return

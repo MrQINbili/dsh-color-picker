@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Screenshot color picker: an eyedropper panel in the composer plus a pick_color tool that reads exact pixel values.",
+  "description": "截图取色器：输入框工具栏的吸管面板，以及一个读真实像素的 pick_color 工具。",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -44,5 +44,6 @@
   "license": "MIT",
   "scripts": {
     "check": "node scripts/check-client.cjs"
-  }
+  },
+  "author": "Mr.Qin"
 }

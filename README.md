@@ -2,6 +2,8 @@
 
 从截图里读**真实像素颜色**的 DeepSeek Harness 插件。给模型一双不会看走眼的眼睛：不是「这大概是浅蓝」，而是 `#C1EBFF`。
 
+> 这个项目以中文为主：文档、代码注释、提交信息都是中文。英文只出现在两处——给模型读的工具描述与报错，以及给机器读的标识符。
+
 ![取色面板：图片、HEX/RGB/HSL、放大镜、区域与主色工具](docs/preview.png)
 
 > A DeepSeek Harness plugin that reads real pixel colors out of screenshots — for both the model (`pick_color` tool) and you (an eyedropper panel next to the composer).
