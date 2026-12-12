@@ -127,13 +127,16 @@ window.__ModuleLoader__.load({
 .dshcp-copyable-empty{cursor:default}
 .dshcp-copyable:hover{color:#7ea2ff}
 .dshcp-swatch-row:hover .dshcp-muted{color:var(--dsw-alias-label-secondary)}
-.dshcp-toast{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;padding:6px 12px;border-radius:8px;background:#0c0f14;border:1px solid rgba(143,176,255,.3);color:#8fb0ff;font-size:12px;font-weight:500;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;box-shadow:0 10px 26px rgba(0,0,0,.5);animation:dshcp-rise .16s ease-out}
-.dshcp-toast::after{content:'';position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:#0c0f14}
+.dshcp-toast{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);white-space:nowrap;padding:6px 12px;border-radius:8px;background:rgba(16,20,30,.96);border:none;color:#fff;font-size:11px;font-weight:400;font-family:inherit;letter-spacing:0;pointer-events:none;z-index:4;box-shadow:0 10px 26px rgba(0,0,0,.5);animation:dshcp-rise .16s ease-out}
+.dshcp-toast::after{content:'';position:absolute;top:100%;left:50%;margin-left:-6px;border:6px solid transparent;border-top-color:rgba(16,20,30,.96)}
 @keyframes dshcp-panel-in{from{opacity:0;transform:translateY(10px) scale(.988)}to{opacity:1;transform:none}}
 @keyframes dshcp-scale-in{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 @keyframes dshcp-chip-in{from{opacity:0;transform:translateY(4px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes dshcp-value-in{from{opacity:.45}to{opacity:1}}
 @keyframes dshcp-rise{from{opacity:0;transform:translate(-50%,5px)}to{opacity:1;transform:translate(-50%,0)}}
+.dshcp-toast[data-below=true]{bottom:auto;top:calc(100% + 8px);animation:dshcp-drop .16s ease-out}
+.dshcp-toast[data-below=true]::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:rgba(16,20,30,.96)}
+@keyframes dshcp-drop{from{opacity:0;transform:translate(-50%,-5px)}to{opacity:1;transform:translate(-50%,0)}}
 @keyframes dshcp-pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
 @keyframes dshcp-fade{from{opacity:0}to{opacity:1}}
 .dshcp-blank{color:var(--dsw-alias-label-secondary)!important;opacity:.4}
@@ -512,7 +515,7 @@ window.__ModuleLoader__.load({
     const keepFocus = (event) => { event.preventDefault() }
 
     /** 点一下就复制，并在数值上方（放不下时下方）冒一个「已复制参数」气泡。 */
-    function CopyValue({ value, children, className, style, onHover }) {
+    function CopyValue({ value, children, className, style, onHover, toastBelow }) {
       const [done, setDone] = React.useState(false)
       const timer = React.useRef(null)
       React.useEffect(() => () => window.clearTimeout(timer.current), [])
@@ -536,7 +539,7 @@ window.__ModuleLoader__.load({
         onClick: () => { void onClick() },
       },
         children,
-        done ? h('span', { className: 'dshcp-toast' }, `${TEXT.copied} · ${value}`) : null,
+        done ? h('span', { className: 'dshcp-toast', 'data-below': toastBelow ? 'true' : 'false' }, `${TEXT.copied} · ${value}`) : null,
       )
     }
 
@@ -943,6 +946,7 @@ window.__ModuleLoader__.load({
         h(CopyValue, {
           value: locked === null || values === null ? '' : values.hex,
           className: 'dshcp-swatch-row',
+          toastBelow: true,
         },
           h('div', { className: 'dshcp-swatch' },
             h('div', {
