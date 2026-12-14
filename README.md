@@ -37,7 +37,7 @@
 - **像素模式**：移动读色，放大镜放大 15×15 像素并标出命中格；点击锁定。
 - **区域模式**：拖一个矩形，松开得到平均色、中位色和色差 `spread`。
 - **主色**：锁定点得到该像素的颜色，锁定区域得到该区域的主色；没有锁定时是整张图的主色。每次锁定、解锁都会自动刷新。
-- **悬浮窗**：面板挂在 `shell.overlay` 上，用固定定位浮在输入框上方，打开时不会挤压对话和排版。
+- **悬浮窗**：面板挂在 `conversation.input.overlay` 槽位上，贴着输入框卡片顶部上方弹出（弹窗形式），打开时不会挤压对话和排版。
 - **Agent 开关**：标题栏右侧的「Agent 可调用」开关控制模型能否调用 `pick_color`。关闭后工具和对应的提示词都会撤下，设置保存在 `~/.dsh/plugin-data/dsh-color-picker/state.json`。
 - 复制 HEX / RGB / HSL，或「复制给模型」生成一句带坐标的描述。
 - 有图时右上角浮着「换图」和「清空」，底部不再占一行按钮。
@@ -78,7 +78,7 @@ Dominant colors:
 - **`lib/color.js`** —— 色彩换算与统计。区域均值忽略全透明像素，主色用 5-bit 分桶投票后取桶内均值。
 - **`index.js`** —— 注册 `pick_color`；相对路径按会话工作目录解析；不带路径时按修改时间找附件仓库里最新的图片；提供 `/api/color-picker/state` 给面板同步 Agent 开关。
 - **`lib/state.js`** —— 持久化 `agentEnabled`，默认开启。
-- **`client.js`** —— 面板与两颗工具栏按钮。面板注册在 `shell.overlay` 悬浮层；Canvas 读像素，`image-rendering: pixelated` 放大镜，主题只用 `--dsw-alias-*` token。
+- **`client.js`** —— 面板与两颗工具栏按钮。面板注册在 `conversation.input.overlay` 悬浮层；Canvas 读像素，`image-rendering: pixelated` 放大镜，主题只用 `--dsw-alias-*` token。
 
 解码正确性用宿主的 `sharp` 做过逐字节对照：PNG / JPEG / WebP 三张真实截图，RGBA 字节差异为 0。
 

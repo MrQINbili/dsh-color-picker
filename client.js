@@ -84,7 +84,7 @@ window.__ModuleLoader__.load({
         }
 
     const CSS = `
-.dshcp-float{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:60;width:min(760px,calc(100vw - 24px));display:flex;justify-content:center;pointer-events:none}
+.dshcp-float{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);z-index:60;width:min(760px,calc(100vw - 24px));max-width:100%;display:flex;justify-content:center;pointer-events:none}
 .dshcp-panel{position:relative;box-sizing:border-box;pointer-events:auto;outline:none;display:flex;flex-direction:column;gap:6px;width:100%;max-width:760px;margin:0 auto;padding:7px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.12);animation:dshcp-panel-in .22s cubic-bezier(.2,.8,.2,1);transition:opacity .17s ease,transform .17s cubic-bezier(.4,0,.2,1),height .2s cubic-bezier(.2,.8,.2,1)}
 .dshcp-panel[data-open=false]{opacity:0;transform:translateY(6px) scale(.996);pointer-events:none}
 .dshcp-panel[data-dragging=true]{outline:2px dashed #4F7CFF;outline-offset:-6px}
@@ -188,7 +188,7 @@ window.__ModuleLoader__.load({
 .dshcp-stage-tool{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px);transition:background-color .14s ease,transform .1s ease,opacity .14s ease}
 .dshcp-stage-tool:hover{background:rgba(18,22,33,.95)}
 .dshcp-dropmask{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:rgba(20,26,40,.72);color:#fff;font-size:12px;pointer-events:none;z-index:5}
-@media (max-width:720px){.dshcp-float{width:calc(100vw - 16px);bottom:76px}.dshcp-body{flex-direction:column;height:auto}.dshcp-side{width:100%;height:auto}.dshcp-stage{--cp-stage:200px;height:var(--cp-stage)}}
+@media (max-width:720px){.dshcp-float{width:calc(100vw - 16px)}.dshcp-body{flex-direction:column;height:auto}.dshcp-side{width:100%;height:auto}.dshcp-stage{--cp-stage:200px;height:var(--cp-stage)}}
 @media (prefers-reduced-motion:reduce){.dshcp-panel,.dshcp-frame,.dshcp-chip,.dshcp-tag,.dshcp-pin,.dshcp-ghost,.dshcp-toast{animation:none!important}.dshcp-panel,.dshcp-btn,.dshcp-chip,.dshcp-trigger,.dshcp-stage-tool,.dshcp-icon-btn,.dshcp-swatch-fill,.dshcp-copyable{transition:none!important}}
 `
 
@@ -1280,8 +1280,8 @@ window.__ModuleLoader__.load({
             disposeScreen()
           }
         })
-        ctx.slots.inject('shell.overlay', () => ctx.slots.register({
-          name: 'shell.overlay',
+        ctx.slots.inject('conversation.input.overlay', () => ctx.slots.register({
+          name: 'conversation.input.overlay',
           id: 'color-picker-panel',
           order: 20,
           label: TEXT.title,
