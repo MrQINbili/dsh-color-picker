@@ -39,6 +39,10 @@ window.__ModuleLoader__.load({
           screenHint: '吸取屏幕上的颜色',
           screenUnsupported: '这个环境不支持屏幕取色，请把截图拖进面板',
           screenCancelled: '',
+          agentLabel: 'Agent 可调用',
+          agentOn: 'Agent 已开启调用 pick_color，点击关闭',
+          agentOff: 'Agent 已禁止调用 pick_color，点击开启',
+          agentUnavailable: '读不到宿主状态，请确认取色器宿主已加载',
         }
       : {
           open: 'Open the color picker',
@@ -73,10 +77,15 @@ window.__ModuleLoader__.load({
           screenHint: 'Pick a color from the screen',
           screenUnsupported: 'Screen picking is unavailable here; drop a screenshot into the panel instead',
           screenCancelled: '',
+          agentLabel: 'Agent can call',
+          agentOn: 'Agent may call pick_color. Click to turn off',
+          agentOff: 'Agent may not call pick_color. Click to turn on',
+          agentUnavailable: 'Cannot reach the host; make sure the color picker host is loaded',
         }
 
     const CSS = `
-.dshcp-panel{position:relative;outline:none;display:flex;flex-direction:column;gap:6px;width:100%;max-width:760px;margin:0 auto;padding:7px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.12);animation:dshcp-panel-in .22s cubic-bezier(.2,.8,.2,1);transition:opacity .17s ease,transform .17s cubic-bezier(.4,0,.2,1),height .2s cubic-bezier(.2,.8,.2,1)}
+.dshcp-float{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:60;width:min(760px,calc(100vw - 24px));display:flex;justify-content:center;pointer-events:none}
+.dshcp-panel{position:relative;box-sizing:border-box;pointer-events:auto;outline:none;display:flex;flex-direction:column;gap:6px;width:100%;max-width:760px;margin:0 auto;padding:7px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.12);animation:dshcp-panel-in .22s cubic-bezier(.2,.8,.2,1);transition:opacity .17s ease,transform .17s cubic-bezier(.4,0,.2,1),height .2s cubic-bezier(.2,.8,.2,1)}
 .dshcp-panel[data-open=false]{opacity:0;transform:translateY(6px) scale(.996);pointer-events:none}
 .dshcp-panel[data-dragging=true]{outline:2px dashed #4F7CFF;outline-offset:-6px}
 .dshcp-panel > *{animation:dshcp-fade .18s ease both}
@@ -85,6 +94,14 @@ window.__ModuleLoader__.load({
 .dshcp-head{display:flex;align-items:center;gap:8px}
 .dshcp-head-title{font-size:13px;font-weight:600}
 .dshcp-head-hint{flex:1;min-width:0;font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dshcp-agent{display:inline-flex;align-items:center;gap:6px;flex:none;height:24px;padding:0 8px 0 9px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1;cursor:pointer;white-space:nowrap;transition:border-color .15s ease,color .15s ease,background-color .15s ease}
+.dshcp-agent:hover{border-color:var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}
+.dshcp-agent[data-on=true]{color:#7ea2ff;border-color:rgba(79,124,255,.42)}
+.dshcp-agent:disabled{opacity:.55;cursor:default}
+.dshcp-switch-track{position:relative;width:22px;height:12px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1);transition:background-color .16s ease}
+.dshcp-agent[data-on=true] .dshcp-switch-track{background:#4F7CFF;box-shadow:none}
+.dshcp-switch-knob{position:absolute;top:2px;left:2px;width:8px;height:8px;border-radius:50%;background:var(--dsw-alias-label-secondary);transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .16s ease}
+.dshcp-agent[data-on=true] .dshcp-switch-knob{transform:translateX(10px);background:#fff}
 .dshcp-icon-btn{display:grid;place-items:center;width:26px;height:26px;flex:none;border:none;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;transition:background-color .14s ease,color .14s ease,transform .1s ease}
 .dshcp-icon-btn:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
 .dshcp-body{display:flex;gap:8px;align-items:flex-start;height:236px;min-height:236px;max-height:236px;overflow:visible;transition:height .2s cubic-bezier(.2,.8,.2,1)}
@@ -171,7 +188,7 @@ window.__ModuleLoader__.load({
 .dshcp-stage-tool{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px);transition:background-color .14s ease,transform .1s ease,opacity .14s ease}
 .dshcp-stage-tool:hover{background:rgba(18,22,33,.95)}
 .dshcp-dropmask{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:rgba(20,26,40,.72);color:#fff;font-size:12px;pointer-events:none;z-index:5}
-@media (max-width:720px){.dshcp-body{flex-direction:column;height:auto}.dshcp-side{width:100%;height:auto}.dshcp-stage{--cp-stage:200px;height:var(--cp-stage)}}
+@media (max-width:720px){.dshcp-float{width:calc(100vw - 16px);bottom:76px}.dshcp-body{flex-direction:column;height:auto}.dshcp-side{width:100%;height:auto}.dshcp-stage{--cp-stage:200px;height:var(--cp-stage)}}
 @media (prefers-reduced-motion:reduce){.dshcp-panel,.dshcp-frame,.dshcp-chip,.dshcp-tag,.dshcp-pin,.dshcp-ghost,.dshcp-toast{animation:none!important}.dshcp-panel,.dshcp-btn,.dshcp-chip,.dshcp-trigger,.dshcp-stage-tool,.dshcp-icon-btn,.dshcp-swatch-fill,.dshcp-copyable{transition:none!important}}
 `
 
@@ -1011,6 +1028,51 @@ window.__ModuleLoader__.load({
       const inputRef = React.useRef(null)
       const panelRef = React.useRef(null)
       const [mounted, setMounted] = React.useState(state.open)
+      const [agentEnabled, setAgentEnabled] = React.useState(true)
+      const [agentBusy, setAgentBusy] = React.useState(false)
+      const [agentError, setAgentError] = React.useState(null)
+
+      React.useEffect(() => {
+        if (!state.open) return undefined
+        let alive = true
+        fetch('/api/color-picker/state', { cache: 'no-store' })
+          .then((response) => (response.ok ? response.json() : Promise.reject(new Error('bad status'))))
+          .then((body) => {
+            if (!alive) return
+            if (body !== null && body.ok === true && typeof body.agentEnabled === 'boolean') {
+              setAgentEnabled(body.agentEnabled)
+              setAgentError(null)
+            } else {
+              setAgentError(TEXT.agentUnavailable)
+            }
+          })
+          .catch(() => {
+            if (alive) setAgentError(TEXT.agentUnavailable)
+          })
+        return () => { alive = false }
+      }, [state.open])
+
+      const toggleAgent = async () => {
+        if (agentBusy) return
+        setAgentBusy(true)
+        try {
+          const response = await fetch('/api/color-picker/state', {
+            method: 'POST',
+            headers: { 'content-type': 'application/json' },
+            body: JSON.stringify({ agentEnabled: !agentEnabled }),
+          })
+          const body = await response.json().catch(() => null)
+          if (!response.ok || body === null || body.ok !== true || typeof body.agentEnabled !== 'boolean') {
+            throw new Error('bad response')
+          }
+          setAgentEnabled(body.agentEnabled)
+          setAgentError(null)
+        } catch {
+          setAgentError(TEXT.agentUnavailable)
+        } finally {
+          setAgentBusy(false)
+        }
+      }
 
       React.useEffect(() => {
         if (state.open) {
@@ -1126,16 +1188,32 @@ window.__ModuleLoader__.load({
 
       if (!mounted) return null
 
-      return h('div', {
-        className: 'dshcp-panel',
-        ref: panelRef,
-        'data-open': state.open ? 'true' : 'false',
-        'data-dragging': state.dragging ? 'true' : 'false',
-      },
+      return h('div', { className: 'dshcp-float' },
+        h('div', {
+          className: 'dshcp-panel',
+          ref: panelRef,
+          'data-open': state.open ? 'true' : 'false',
+          'data-dragging': state.dragging ? 'true' : 'false',
+        },
         h('div', { className: 'dshcp-head' },
           h(IconPipette, { size: 15 }),
           h('span', { className: 'dshcp-head-title' }, TEXT.title),
           h('span', { className: 'dshcp-head-hint' }, state.dragging ? TEXT.dragHint : state.image === null ? TEXT.hint : TEXT.hintActive),
+          h('button', {
+            type: 'button', className: 'dshcp-agent', role: 'switch',
+            'aria-checked': agentEnabled ? 'true' : 'false',
+            'aria-label': TEXT.agentLabel,
+            'data-on': agentEnabled ? 'true' : 'false',
+            disabled: agentBusy,
+            title: agentError !== null ? agentError : agentEnabled ? TEXT.agentOn : TEXT.agentOff,
+            onMouseDown: keepFocus,
+            onClick: () => { void toggleAgent() },
+          },
+            h('span', null, TEXT.agentLabel),
+            h('span', { className: 'dshcp-switch-track' },
+              h('span', { className: 'dshcp-switch-knob' }),
+            ),
+          ),
           h('button', {
             type: 'button', className: 'dshcp-icon-btn', 'aria-label': TEXT.close, title: TEXT.close,
             onMouseDown: keepFocus,
@@ -1163,6 +1241,7 @@ window.__ModuleLoader__.load({
               event.target.value = ''
             },
           }),
+        ),
         ),
       )
     }
@@ -1201,8 +1280,8 @@ window.__ModuleLoader__.load({
             disposeScreen()
           }
         })
-        ctx.slots.inject('conversation.input.dock', () => ctx.slots.register({
-          name: 'conversation.input.dock',
+        ctx.slots.inject('shell.overlay', () => ctx.slots.register({
+          name: 'shell.overlay',
           id: 'color-picker-panel',
           order: 20,
           label: TEXT.title,
