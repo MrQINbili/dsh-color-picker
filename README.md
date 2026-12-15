@@ -6,7 +6,7 @@
 
 ![取色面板：图片、HEX/RGB/HSL、放大镜、区域与主色工具](docs/preview.png)
 
-> A DeepSeek Harness plugin that reads real pixel colors out of screenshots — for both the model (`pick_color` tool) and you (an eyedropper panel next to the composer).
+> A DeepSeek Harness plugin that reads real pixel colors out of screenshots — for both the model (`pick_color` tool) and you (an eyedropper panel above the composer). Works on macOS, Windows, and Linux. Requires DeepSeek Harness `^0.3.0-rc.2`.
 
 ## 为什么
 
@@ -27,18 +27,20 @@
 
 1. **Plugins** → **Add plugin** → 选择本目录（含 `package.json` 与 `cordis.patch.yml`）；
 2. 启用 `取色器`；
-3. 新开一个对话，输入框工具栏「访问模式」右侧出现蓝色吸管按钮。
+3. 新开一个对话，输入框工具栏「访问模式」右侧出现吸管按钮。
+
+也可以直接从 GitHub 安装：`dsh plugin add <仓库地址>`。支持 macOS、Windows、Linux，DeepSeek Harness 兼容范围为 `^0.3.0-rc.2`（写在 `package.json` 的 `engines.dsh` 里）。
 
 也可以用 `plugin_manager` 的 `install_bundle`，`target` 指向本目录。
 
 ## 面板用法
 
-- **拖入 / 粘贴剪贴板 / 选择图片** —— 图片只在本机读取，不上传。面板不监听任何键盘事件，聊天框的 ⌘V 照常可用。
+- **拖入 / 粘贴剪贴板 / 选择图片** —— 图片只在本机读取，不上传。面板只监听 Esc 收起，聊天框的 ⌘V / Ctrl+V 照常可用。
 - **像素模式**：移动读色，放大镜放大 15×15 像素并标出命中格；点击锁定。
 - **区域模式**：拖一个矩形，松开得到平均色、中位色和色差 `spread`。
 - **主色**：锁定点得到该像素的颜色，锁定区域得到该区域的主色；没有锁定时是整张图的主色。每次锁定、解锁都会自动刷新。
 - **悬浮窗**：面板挂在 `conversation.input.overlay` 槽位上，贴着输入框卡片顶部上方弹出（弹窗形式），打开时不会挤压对话和排版。
-- **Agent 开关**：标题栏右侧的「Agent 可调用」开关控制模型能否调用 `pick_color`。关闭后工具和对应的提示词都会撤下，设置保存在 `~/.dsh/plugin-data/dsh-color-picker/state.json`。
+- **Agent 开关**：标题栏右侧的「Agent 可调用」开关控制模型能否调用 `pick_color`。关闭后工具和对应的提示词都会撤下，设置保存在 `$DSH_HOME/plugin-data/dsh-color-picker/state.json`（默认 `~/.dsh`，Windows 为 `%USERPROFILE%\.dsh`）。
 - 复制 HEX / RGB / HSL，或「复制给模型」生成一句带坐标的描述。
 - 有图时右上角浮着「换图」和「清空」，底部不再占一行按钮。
 
@@ -74,7 +76,7 @@ Dominant colors:
 ## 实现
 
 - **`lib/png.js`** —— 零依赖 PNG 解码器：调色板、灰度、RGB、Alpha、16 位、Adam7 隔行都支持，`node:zlib` 解压后按 PNG 规范反滤波。
-- **`lib/image.js`** —— 统一解码入口。PNG 走内置解码器；JPEG / WebP / GIF 先尝试宿主自带的 `sharp`，再退到 macOS `sips` 转 PNG。
+- **`lib/image.js`** —— 统一解码入口。PNG 走内置解码器；JPEG / WebP / GIF 使用宿主自带的 `sharp`（自动探测 macOS、Windows、Linux 桌面版的 `app.asar` 与 `app` 目录，也会从 `node_modules` 解析），macOS 另有 `sips` 兜底。
 - **`lib/color.js`** —— 色彩换算与统计。区域均值忽略全透明像素，主色用 5-bit 分桶投票后取桶内均值。
 - **`index.js`** —— 注册 `pick_color`；相对路径按会话工作目录解析；不带路径时按修改时间找附件仓库里最新的图片；提供 `/api/color-picker/state` 给面板同步 Agent 开关。
 - **`lib/state.js`** —— 持久化 `agentEnabled`，默认开启。
@@ -87,7 +89,8 @@ Dominant colors:
 - 16 位 PNG 降到 8 位读取。
 - 半透明像素不参与区域平均（避免透明背景把颜色拉黑）。
 - 面板不列历史截图，只处理当前拖入 / 粘贴的图。
-- JPEG / WebP / GIF 依赖宿主的图像栈或 macOS `sips`。
+- JPEG / WebP / GIF 依赖宿主自带的 `sharp`（桌面版三端都带）；macOS 上还可用系统 `sips` 兜底。
+- macOS 已在本机验证；Windows、Linux 使用同一套路径探测与平台无关的 API，未在这两个系统做实机验证。
 
 ## 开发
 

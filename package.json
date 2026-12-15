@@ -1,9 +1,8 @@
 {
   "name": "dsh-color-picker",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
-  "description": "截图取色器：输入框工具栏的吸管面板，以及一个读真实像素的 pick_color 工具。",
+  "description": "截图取色器：输入框上方的取色弹窗，以及一个读真实像素的 pick_color 工具；支持 macOS、Windows 和 Linux。",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -20,7 +19,9 @@
     "README.md",
     "LICENSE",
     "icon.svg",
-    "scripts"
+    "scripts",
+    "assets",
+    "market"
   ],
   "dsh": {
     "bundle": {
@@ -35,15 +36,34 @@
     }
   },
   "keywords": [
+    "dsh",
     "dsh-plugin",
+    "deepseek-harness",
     "color",
+    "color-picker",
     "eyedropper",
     "screenshot",
-    "design"
+    "design",
+    "取色",
+    "取色器",
+    "macos",
+    "windows",
+    "linux"
   ],
   "license": "MIT",
   "scripts": {
     "check": "node scripts/check-client.cjs"
   },
-  "author": "Mr.Qin"
+  "author": "MrQINbili",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MrQINbili/dsh-color-picker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MrQINbili/dsh-color-picker/issues"
+  },
+  "homepage": "https://github.com/MrQINbili/dsh-color-picker#readme",
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  }
 }

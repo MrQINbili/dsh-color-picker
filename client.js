@@ -5,6 +5,9 @@ window.__ModuleLoader__.load({
     const h = React.createElement
 
     const ZH = /^zh/i.test((typeof navigator !== 'undefined' && navigator.language) || '')
+    const IS_MAC = typeof navigator !== 'undefined'
+      && /mac|iphone|ipad|ipod/i.test(`${navigator.platform ?? ''} ${navigator.userAgent ?? ''}`)
+    const PASTE_KEY = IS_MAC ? '⌘V' : 'Ctrl+V'
     const TEXT = ZH
       ? {
           open: '打开取色器面板',
@@ -14,7 +17,7 @@ window.__ModuleLoader__.load({
           hintActive: '移动预览 · 点击锁定 · 拖拽取区域平均',
           pick: '选择图片',
           emptyTitle: '还没有图片',
-          emptyBody: '点击这里选择图片，或按 ⌘V 粘贴。图片只在本机读取，不会上传。',
+          emptyBody: `点击这里选择图片，或按 ${PASTE_KEY} 粘贴。图片只在本机读取，不会上传。`,
           extract: '提取主色',
           reset: '清空',
           copy: '复制',
@@ -52,7 +55,7 @@ window.__ModuleLoader__.load({
           hintActive: 'Hover to preview · click to lock · drag to average',
           pick: 'Choose image',
           emptyTitle: 'No image yet',
-          emptyBody: 'Click here to choose an image, or press ⌘V. The image is read locally and never uploaded.',
+          emptyBody: `Click here to choose an image, or press ${PASTE_KEY}. The image is read locally and never uploaded.`,
           extract: 'Extract palette',
           reset: 'Clear',
           copy: 'Copy',
@@ -565,6 +568,22 @@ window.__ModuleLoader__.load({
       try {
         await navigator.clipboard.writeText(text)
         return true
+      } catch {}
+      // 某些系统或窗口未获焦点时 Clipboard API 会被拒绝，退回选中复制。
+      try {
+        const area = document.createElement('textarea')
+        area.value = text
+        area.setAttribute('readonly', '')
+        area.style.position = 'fixed'
+        area.style.top = '0'
+        area.style.left = '0'
+        area.style.opacity = '0'
+        area.style.pointerEvents = 'none'
+        document.body.appendChild(area)
+        area.select()
+        const copied = typeof document.execCommand === 'function' && document.execCommand('copy')
+        area.remove()
+        return copied === true
       } catch {
         return false
       }
