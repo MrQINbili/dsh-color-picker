@@ -115,8 +115,8 @@ window.__ModuleLoader__.load({
 .ddp-ctog.on .dot{position:relative}
 .ddp-ctog.on .dot::after{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid #22c55e;pointer-events:none;animation:dshcp-breath-ring 1.9s cubic-bezier(.22,.8,.28,1) infinite}
 .dshcp-tools{display:inline-flex;align-items:center;gap:8px;flex:none}
-.ddp-ctog::after{content:'';width:4px;height:4px;margin-left:-1px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.55;flex:none;transition:opacity .15s ease}
-.ddp-ctog:hover:not(:disabled)::after{opacity:.9}
+html[data-dshcp-collapsed=true] .ddp-ctog::after{content:'';width:4px;height:4px;margin-left:-1px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.55;flex:none;transition:opacity .15s ease}
+html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9}
 .dshcp-float{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);z-index:60;width:min(760px,calc(100vw - 24px));max-width:100%;display:flex;justify-content:center;pointer-events:none}
 .dshcp-panel{position:relative;box-sizing:border-box;pointer-events:auto;outline:none;display:flex;flex-direction:column;gap:6px;width:100%;max-width:760px;margin:0 auto;padding:7px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.12);animation:dshcp-panel-in .22s cubic-bezier(.2,.8,.2,1);transition:opacity .17s ease,transform .17s cubic-bezier(.4,0,.2,1),height .2s cubic-bezier(.2,.8,.2,1)}
 .dshcp-panel[data-open=false]{opacity:0;transform:translateY(6px) scale(.996);pointer-events:none}
@@ -770,6 +770,10 @@ window.__ModuleLoader__.load({
         }
       }, [menu])
 
+      React.useEffect(() => {
+        if (menu !== null && menu.hasStudio && state.collapsed !== true) patch({ menu: null })
+      }, [menu, state.collapsed])
+
       if (menu === null) return null
       const items = []
       if (menu.hasStudio) {
@@ -851,9 +855,6 @@ window.__ModuleLoader__.load({
       return present
     }
 
-    /** 两颗按钮的固定占位：32 + gap 8 + 32；折叠后按钮不参与布局，用它来估算重新展开所需宽度。 */
-    const TOOLS_WIDTH_FALLBACK = 72
-
     /**
      * 输入框工具栏里的两颗取色按钮。
      * 空间够时直接显示；放不下时（needed > available）缩进设计台的菜单。
@@ -863,12 +864,16 @@ window.__ModuleLoader__.load({
       const hasStudio = useHasDesignStudioButton()
       const collapsed = state.collapsed === true
       const hostRef = React.useRef(null)
-      const lastWidth = React.useRef(0)
 
       React.useEffect(() => {
         const host = hostRef.current
         if (host === null) return undefined
-        const tools = host.parentElement
+        // 插槽条目外面还有一层 display:contents 的 Anchors，向上找到真正参与
+        // flex 布局的 .tools 容器。
+        let tools = host.parentElement
+        while (tools !== null && tools !== document.body && getComputedStyle(tools).display === 'contents') {
+          tools = tools.parentElement
+        }
         if (tools === null) return undefined
         let row = tools.parentElement
         while (row !== null && row !== document.body && !(getComputedStyle(row).containerType || '').includes('inline-size')) {
@@ -877,38 +882,54 @@ window.__ModuleLoader__.load({
         if (row === null) row = tools.parentElement
         if (row === null) return undefined
 
+        const collectLayoutItems = (container) => {
+          const items = []
+          for (const child of Array.from(container.children)) {
+            const style = getComputedStyle(child)
+            if (style.display === 'none') continue
+            if (style.display === 'contents') items.push(...collectLayoutItems(child))
+            else items.push(child)
+          }
+          return items
+        }
+
         const measure = () => {
           if (!row.isConnected) return
           const hostRect = host.getBoundingClientRect()
-          const hostVisible = hostRect.width > 0
-          if (hostVisible) lastWidth.current = hostRect.width
-          // 折叠后 host 是 display:none，拿不到矩形；改用之前量到的宽度或固定占位。
-          const hostWidth = hostVisible ? hostRect.width : (lastWidth.current || TOOLS_WIDTH_FALLBACK)
+          const rowRectCheck = row.getBoundingClientRect()
+          if (rowRectCheck.width <= 0) return
+          // 折叠时 host 用绝对定位 + visibility:hidden 留在 DOM 里，宽度仍可动态测量。
+          const hostWidth = hostRect.width
+          if (hostWidth <= 0) return
           const rowStyle = getComputedStyle(row)
           const rowRect = row.getBoundingClientRect()
           const available = rowRect.width
             - (parseFloat(rowStyle.paddingLeft) || 0)
             - (parseFloat(rowStyle.paddingRight) || 0)
           const rowGap = parseFloat(rowStyle.columnGap || rowStyle.gap) || 0
-          const others = Array.from(row.children).filter((child) => child !== tools && getComputedStyle(child).display !== 'none')
+          const rowItems = collectLayoutItems(row)
+          const others = rowItems.filter((child) => child !== tools)
           const othersWidth = others.reduce((sum, child) => sum + child.getBoundingClientRect().width, 0)
           const toolsStyle = getComputedStyle(tools)
           const toolsGap = parseFloat(toolsStyle.columnGap || toolsStyle.gap) || 0
-          // 按工具行的子项逐一累加，并假设 host 可见，计算展开后的自然宽度；不依赖被挤压后的行宽。
-          const toolsChildren = Array.from(tools.children).filter((child) => child === host || getComputedStyle(child).display !== 'none')
-          const toolsChildrenWidth = toolsChildren.reduce((sum, child) => sum + (child === host ? hostWidth : child.getBoundingClientRect().width), 0)
-          const toolsWidth = toolsChildrenWidth + toolsGap * Math.max(0, toolsChildren.length - 1)
+          // 假设 host 可见，按工具行实际参与布局的子项累加，计算展开后的自然宽度。
+          const layoutItems = collectLayoutItems(tools)
+            .filter((child) => child !== host && child.getAttribute?.('data-dshcp-fallback') !== 'true')
+          const layoutWidth = layoutItems.reduce((sum, child) => sum + child.getBoundingClientRect().width, 0)
+          const toolsWidth = layoutWidth + hostWidth + toolsGap * layoutItems.length
           const needed = toolsWidth + othersWidth + rowGap * others.length
-          const next = store.collapsed ? needed > available - 2 : needed > available + 0.5
+          // 留出迟滞区间，避免正好卡在临界宽度时来回展开/收起。
+          const next = store.collapsed ? needed > available - 8 : needed > available + 1
           if (next !== store.collapsed) patch({ collapsed: next })
         }
-        let frame = 0
+        let timer = null
         const schedule = () => {
-          if (frame !== 0) return
-          frame = window.requestAnimationFrame(() => {
-            frame = 0
+          if (timer !== null) window.clearTimeout(timer)
+          // 等布局稳定一帧再测：侧栏动画、模型控件压缩等会让宽度短暂抖动。
+          timer = window.setTimeout(() => {
+            timer = null
             measure()
-          })
+          }, 90)
         }
         const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null
         if (resize !== null) {
@@ -923,9 +944,14 @@ window.__ModuleLoader__.load({
           if (resize !== null) resize.disconnect()
           mutation.disconnect()
           window.removeEventListener('resize', schedule)
-          if (frame !== 0) window.cancelAnimationFrame(frame)
+          if (timer !== null) window.clearTimeout(timer)
         }
       }, [])
+
+      React.useEffect(() => {
+        document.documentElement.setAttribute('data-dshcp-collapsed', collapsed ? 'true' : 'false')
+        return () => { document.documentElement.removeAttribute('data-dshcp-collapsed') }
+      }, [collapsed])
 
       const iconsHidden = collapsed && hasStudio
       const fallbackMenu = collapsed && !hasStudio
@@ -947,7 +973,10 @@ window.__ModuleLoader__.load({
         h('span', {
           ref: hostRef,
           className: 'dshcp-tools',
-          style: iconsHidden ? { display: 'none' } : undefined,
+          'aria-hidden': iconsHidden ? 'true' : undefined,
+          style: iconsHidden
+            ? { position: 'absolute', left: '0', top: '0', visibility: 'hidden', pointerEvents: 'none' }
+            : undefined,
         },
           iconButton('panel', h(IconPipette), TEXT.open, state.open, () => patch({ open: !store.open, menu: null })),
           iconButton('screen', h(IconCrosshair), TEXT.screenHint, undefined, () => {
@@ -958,6 +987,7 @@ window.__ModuleLoader__.load({
         fallbackMenu ? h('button', {
           type: 'button',
           className: 'dshcp-trigger',
+          'data-dshcp-fallback': 'true',
           'data-color-picker': 'true',
           'data-tip': TEXT.menuTitle,
           'data-open': state.menu !== null ? 'true' : 'false',
@@ -1563,6 +1593,8 @@ window.__ModuleLoader__.load({
             if (bypassStudioClick) return
             const target = event.target?.closest?.('button.ddp-ctog') ?? null
             if (target === null || event.button !== 0) return
+            // 空间够时设计台按钮保持原行为：一次点击直接切换设计台开关。
+            if (!store.collapsed) return
             event.preventDefault()
             event.stopPropagation()
             event.stopImmediatePropagation()
