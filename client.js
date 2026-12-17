@@ -851,6 +851,9 @@ window.__ModuleLoader__.load({
       return present
     }
 
+    /** 两颗按钮的固定占位：32 + gap 8 + 32；折叠后按钮不参与布局，用它来估算重新展开所需宽度。 */
+    const TOOLS_WIDTH_FALLBACK = 72
+
     /**
      * 输入框工具栏里的两颗取色按钮。
      * 空间够时直接显示；放不下时（needed > available）缩进设计台的菜单。
@@ -879,8 +882,8 @@ window.__ModuleLoader__.load({
           const hostRect = host.getBoundingClientRect()
           const hostVisible = hostRect.width > 0
           if (hostVisible) lastWidth.current = hostRect.width
-          const hostWidth = hostVisible ? hostRect.width : lastWidth.current
-          if (hostWidth === 0) return
+          // 折叠后 host 是 display:none，拿不到矩形；改用之前量到的宽度或固定占位。
+          const hostWidth = hostVisible ? hostRect.width : (lastWidth.current || TOOLS_WIDTH_FALLBACK)
           const rowStyle = getComputedStyle(row)
           const rowRect = row.getBoundingClientRect()
           const available = rowRect.width
@@ -891,9 +894,10 @@ window.__ModuleLoader__.load({
           const othersWidth = others.reduce((sum, child) => sum + child.getBoundingClientRect().width, 0)
           const toolsStyle = getComputedStyle(tools)
           const toolsGap = parseFloat(toolsStyle.columnGap || toolsStyle.gap) || 0
-          const toolsRect = tools.getBoundingClientRect()
-          const toolsContentWidth = Math.max(toolsRect.width, tools.scrollWidth)
-          const toolsWidth = hostVisible ? toolsContentWidth : toolsContentWidth + toolsGap + hostWidth
+          // 按工具行的子项逐一累加，并假设 host 可见，计算展开后的自然宽度；不依赖被挤压后的行宽。
+          const toolsChildren = Array.from(tools.children).filter((child) => child === host || getComputedStyle(child).display !== 'none')
+          const toolsChildrenWidth = toolsChildren.reduce((sum, child) => sum + (child === host ? hostWidth : child.getBoundingClientRect().width), 0)
+          const toolsWidth = toolsChildrenWidth + toolsGap * Math.max(0, toolsChildren.length - 1)
           const needed = toolsWidth + othersWidth + rowGap * others.length
           const next = store.collapsed ? needed > available - 2 : needed > available + 0.5
           if (next !== store.collapsed) patch({ collapsed: next })
