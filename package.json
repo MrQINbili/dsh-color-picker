@@ -50,7 +50,7 @@
     "windows",
     "linux"
   ],
-  "license": "MIT",
+  "license": "CC-BY-NC-ND-4.0",
   "scripts": {
     "check": "node scripts/check-client.cjs"
   },

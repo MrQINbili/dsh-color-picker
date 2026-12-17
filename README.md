@@ -104,4 +104,10 @@ node --check index.js
 
 ## License
 
-MIT
+本项目采用 [Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)](https://creativecommons.org/licenses/by-nc-nd/4.0/) 许可：
+
+- **署名（BY）**：使用或分享时须保留作者署名及来源链接。
+- **非商业性使用（NC）**：不得将本项目用于商业盈利目的。
+- **禁止演绎（ND）**：不得修改、改编本项目后再进行分享或发布。
+
+完整条款见仓库内 [LICENSE](LICENSE) 或 [官方许可文本](https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode)。
