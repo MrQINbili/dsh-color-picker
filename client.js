@@ -99,7 +99,9 @@ window.__ModuleLoader__.load({
         }
 
     const CSS = `
-.dshcp-menu{position:fixed;z-index:70;min-width:196px;max-width:calc(100vw - 16px);padding:5px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:0 12px 32px rgba(0,0,0,.32);animation:dshcp-menu-in .16s cubic-bezier(.2,.8,.2,1);transform-origin:bottom left;pointer-events:auto}
+.dshcp-menu-wrap{position:fixed;z-index:70;pointer-events:auto}
+.dshcp-menu-wrap[data-absolute=true]{position:absolute;transform:translateY(-100%);transform-origin:bottom left}
+.dshcp-menu{min-width:196px;max-width:calc(100vw - 16px);padding:5px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);box-shadow:0 12px 32px rgba(0,0,0,.32);animation:dshcp-menu-in .16s cubic-bezier(.2,.8,.2,1);transform-origin:bottom left;pointer-events:auto}
 @keyframes dshcp-menu-in{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
 .dshcp-menu-item{display:flex;align-items:center;gap:8px;width:100%;box-sizing:border-box;height:32px;padding:0 9px;border:none;border-radius:8px;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:12px;text-align:left;cursor:pointer;white-space:nowrap;transition:background-color .12s ease,color .12s ease}
 .dshcp-menu-item:hover{background:var(--dsw-alias-bg-layer-2)}
@@ -112,6 +114,9 @@ window.__ModuleLoader__.load({
 @keyframes dshcp-breath-ring{0%{transform:scale(.9);opacity:.65}70%{transform:scale(2.6);opacity:0}100%{transform:scale(2.6);opacity:0}}
 .ddp-ctog.on .dot{position:relative}
 .ddp-ctog.on .dot::after{content:'';position:absolute;inset:0;border-radius:50%;border:1px solid #22c55e;pointer-events:none;animation:dshcp-breath-ring 1.9s cubic-bezier(.22,.8,.28,1) infinite}
+.dshcp-tools{display:inline-flex;align-items:center;gap:8px;flex:none}
+.ddp-ctog::after{content:'';width:4px;height:4px;margin-left:-1px;border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.55;flex:none;transition:opacity .15s ease}
+.ddp-ctog:hover:not(:disabled)::after{opacity:.9}
 .dshcp-float{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);z-index:60;width:min(760px,calc(100vw - 24px));max-width:100%;display:flex;justify-content:center;pointer-events:none}
 .dshcp-panel{position:relative;box-sizing:border-box;pointer-events:auto;outline:none;display:flex;flex-direction:column;gap:6px;width:100%;max-width:760px;margin:0 auto;padding:7px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:13px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.12);animation:dshcp-panel-in .22s cubic-bezier(.2,.8,.2,1);transition:opacity .17s ease,transform .17s cubic-bezier(.4,0,.2,1),height .2s cubic-bezier(.2,.8,.2,1)}
 .dshcp-panel[data-open=false]{opacity:0;transform:translateY(6px) scale(.996);pointer-events:none}
@@ -240,12 +245,14 @@ window.__ModuleLoader__.load({
         screen: null,
         screenError: null,
         menu: null,
+        collapsed: false,
       },
       listeners: new Set(),
     }
     if (typeof window !== 'undefined') window[SHARED_KEY] = shared
     const store = shared.store
     if (!Object.prototype.hasOwnProperty.call(store, 'menu')) store.menu = null
+    if (!Object.prototype.hasOwnProperty.call(store, 'collapsed')) store.collapsed = false
     const listeners = shared.listeners
     function patch(next) {
       Object.assign(store, next)
@@ -647,19 +654,34 @@ window.__ModuleLoader__.load({
     const STUDIO_BUTTON_SELECTOR = 'button.ddp-ctog'
     let bypassStudioClick = false
 
-    /** 在触发按钮上方打开集成菜单；设计台按钮和备用按钮共用同一份菜单状态。 */
+    /** 在触发按钮正上方打开集成菜单；坐标相对输入框的悬浮锚点，避免被其它容器的定位影响。 */
     function openMenuFor(button, hasStudio) {
       if (button === null || button === undefined) return
       const rect = button.getBoundingClientRect()
       const width = 208
-      const left = clamp(rect.left, 8, Math.max(8, window.innerWidth - width - 8))
-      const bottom = Math.max(8, window.innerHeight - rect.top + 8)
+      const card = typeof button.closest === 'function' ? button.closest('[data-composer-card]') : null
+      const anchor = card !== null && typeof card.querySelector === 'function' ? card.querySelector('[data-composer-overlay]') : null
+      let left
+      let top = null
+      let bottom = null
+      let absolute = false
+      if (anchor !== null) {
+        const box = anchor.getBoundingClientRect()
+        left = clamp(rect.left - box.left, 8, Math.max(8, box.width - width - 8))
+        top = rect.top - box.top - 8
+        absolute = true
+      } else {
+        left = clamp(rect.left, 8, Math.max(8, window.innerWidth - width - 8))
+        bottom = Math.max(8, window.innerHeight - rect.top + 8)
+      }
       patch({
         menu: {
           button,
           hasStudio,
           left,
+          top,
           bottom,
+          absolute,
           designOn: typeof button.classList?.contains === 'function' && button.classList.contains('on'),
           designBusy: button.disabled === true || (typeof button.classList?.contains === 'function' && button.classList.contains('pending')),
         },
@@ -767,40 +789,46 @@ window.__ModuleLoader__.load({
           h('span', null, TEXT.studio),
           h('span', { className: 'dshcp-menu-state' }, menu.designBusy ? TEXT.studioBusy : menu.designOn ? TEXT.studioOn : TEXT.studioOff),
         ))
-        items.push(h('div', { key: 'sep', className: 'dshcp-menu-sep' }))
       }
-      items.push(h('button', {
-        key: 'open',
-        type: 'button',
-        className: 'dshcp-menu-item',
-        role: 'menuitem',
-        onMouseDown: keepFocus,
-        onClick: () => patch({ menu: null, open: true }),
-      },
-        h('span', { className: 'dshcp-menu-icon' }, h(IconPipette, { size: 14 })),
-        h('span', null, TEXT.menuOpenPicker),
-      ))
-      items.push(h('button', {
-        key: 'screen',
-        type: 'button',
-        className: 'dshcp-menu-item',
-        role: 'menuitem',
-        onMouseDown: keepFocus,
-        onClick: () => {
-          patch({ menu: null })
-          void pickFromScreen()
+      const showPickerActions = !menu.hasStudio || state.collapsed === true
+      if (showPickerActions) {
+        if (menu.hasStudio) items.push(h('div', { key: 'sep', className: 'dshcp-menu-sep' }))
+        items.push(h('button', {
+          key: 'open',
+          type: 'button',
+          className: 'dshcp-menu-item',
+          role: 'menuitem',
+          onMouseDown: keepFocus,
+          onClick: () => patch({ menu: null, open: true }),
         },
-      },
-        h('span', { className: 'dshcp-menu-icon' }, h(IconCrosshair)),
-        h('span', null, TEXT.screenHint),
-      ))
+          h('span', { className: 'dshcp-menu-icon' }, h(IconPipette, { size: 14 })),
+          h('span', null, TEXT.menuOpenPicker),
+        ))
+        items.push(h('button', {
+          key: 'screen',
+          type: 'button',
+          className: 'dshcp-menu-item',
+          role: 'menuitem',
+          onMouseDown: keepFocus,
+          onClick: () => {
+            patch({ menu: null })
+            void pickFromScreen()
+          },
+        },
+          h('span', { className: 'dshcp-menu-icon' }, h(IconCrosshair)),
+          h('span', null, TEXT.screenHint),
+        ))
+      }
+      const wrapperStyle = menu.absolute === true
+        ? { left: `${menu.left}px`, top: `${menu.top}px` }
+        : { left: `${menu.left}px`, bottom: `${menu.bottom}px` }
       return h('div', {
-        className: 'dshcp-menu',
+        className: 'dshcp-menu-wrap',
+        'data-absolute': menu.absolute === true ? 'true' : 'false',
         ref,
-        role: 'menu',
         'data-color-picker': 'true',
-        style: { left: `${menu.left}px`, bottom: `${menu.bottom}px` },
-      }, items)
+        style: wrapperStyle,
+      }, h('div', { className: 'dshcp-menu', role: 'menu' }, items))
     }
 
     function OverlayHost() {
@@ -823,27 +851,124 @@ window.__ModuleLoader__.load({
       return present
     }
 
-    function Trigger() {
+    /**
+     * 输入框工具栏里的两颗取色按钮。
+     * 空间够时直接显示；放不下时（needed > available）缩进设计台的菜单。
+     */
+    function ToolbarTools() {
       const state = useStore()
       const hasStudio = useHasDesignStudioButton()
-      if (hasStudio) return null
-      return h('button', {
+      const collapsed = state.collapsed === true
+      const hostRef = React.useRef(null)
+      const lastWidth = React.useRef(0)
+
+      React.useEffect(() => {
+        const host = hostRef.current
+        if (host === null) return undefined
+        const tools = host.parentElement
+        if (tools === null) return undefined
+        let row = tools.parentElement
+        while (row !== null && row !== document.body && !(getComputedStyle(row).containerType || '').includes('inline-size')) {
+          row = row.parentElement
+        }
+        if (row === null) row = tools.parentElement
+        if (row === null) return undefined
+
+        const measure = () => {
+          if (!row.isConnected) return
+          const hostRect = host.getBoundingClientRect()
+          const hostVisible = hostRect.width > 0
+          if (hostVisible) lastWidth.current = hostRect.width
+          const hostWidth = hostVisible ? hostRect.width : lastWidth.current
+          if (hostWidth === 0) return
+          const rowStyle = getComputedStyle(row)
+          const rowRect = row.getBoundingClientRect()
+          const available = rowRect.width
+            - (parseFloat(rowStyle.paddingLeft) || 0)
+            - (parseFloat(rowStyle.paddingRight) || 0)
+          const rowGap = parseFloat(rowStyle.columnGap || rowStyle.gap) || 0
+          const others = Array.from(row.children).filter((child) => child !== tools && getComputedStyle(child).display !== 'none')
+          const othersWidth = others.reduce((sum, child) => sum + child.getBoundingClientRect().width, 0)
+          const toolsStyle = getComputedStyle(tools)
+          const toolsGap = parseFloat(toolsStyle.columnGap || toolsStyle.gap) || 0
+          const toolsRect = tools.getBoundingClientRect()
+          const toolsContentWidth = Math.max(toolsRect.width, tools.scrollWidth)
+          const toolsWidth = hostVisible ? toolsContentWidth : toolsContentWidth + toolsGap + hostWidth
+          const needed = toolsWidth + othersWidth + rowGap * others.length
+          const next = store.collapsed ? needed > available - 2 : needed > available + 0.5
+          if (next !== store.collapsed) patch({ collapsed: next })
+        }
+        let frame = 0
+        const schedule = () => {
+          if (frame !== 0) return
+          frame = window.requestAnimationFrame(() => {
+            frame = 0
+            measure()
+          })
+        }
+        const resize = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null
+        if (resize !== null) {
+          resize.observe(row)
+          for (const child of Array.from(row.children)) resize.observe(child)
+        }
+        const mutation = new MutationObserver(schedule)
+        mutation.observe(row, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] })
+        window.addEventListener('resize', schedule)
+        schedule()
+        return () => {
+          if (resize !== null) resize.disconnect()
+          mutation.disconnect()
+          window.removeEventListener('resize', schedule)
+          if (frame !== 0) window.cancelAnimationFrame(frame)
+        }
+      }, [])
+
+      const iconsHidden = collapsed && hasStudio
+      const fallbackMenu = collapsed && !hasStudio
+      const iconButton = (key, icon, tip, pressed, action) => h('button', {
+        key,
         type: 'button',
         className: 'dshcp-trigger',
         'data-color-picker': 'true',
-        'data-tip': TEXT.menuTitle,
-        'data-open': state.menu !== null ? 'true' : 'false',
-        title: TEXT.menuTitle,
-        'aria-label': TEXT.menuTitle,
-        'aria-haspopup': 'menu',
-        'aria-expanded': state.menu !== null ? 'true' : 'false',
+        'data-tip': tip,
+        'data-open': pressed === true ? 'true' : 'false',
+        title: tip,
+        'aria-label': tip,
+        'aria-pressed': pressed === undefined ? undefined : pressed,
         onMouseDown: keepFocus,
-        onClick: (event) => {
-          const button = event.currentTarget
-          if (store.menu !== null && store.menu.button === button) patch({ menu: null })
-          else openMenuFor(button, false)
+        onClick: action,
+      }, icon)
+
+      return h(React.Fragment, null,
+        h('span', {
+          ref: hostRef,
+          className: 'dshcp-tools',
+          style: iconsHidden ? { display: 'none' } : undefined,
         },
-      }, h(IconPipette))
+          iconButton('panel', h(IconPipette), TEXT.open, state.open, () => patch({ open: !store.open, menu: null })),
+          iconButton('screen', h(IconCrosshair), TEXT.screenHint, undefined, () => {
+            patch({ menu: null })
+            void pickFromScreen()
+          }),
+        ),
+        fallbackMenu ? h('button', {
+          type: 'button',
+          className: 'dshcp-trigger',
+          'data-color-picker': 'true',
+          'data-tip': TEXT.menuTitle,
+          'data-open': state.menu !== null ? 'true' : 'false',
+          title: TEXT.menuTitle,
+          'aria-label': TEXT.menuTitle,
+          'aria-haspopup': 'menu',
+          'aria-expanded': state.menu !== null ? 'true' : 'false',
+          onMouseDown: keepFocus,
+          onClick: (event) => {
+            const button = event.currentTarget
+            if (store.menu !== null && store.menu.button === button) patch({ menu: null })
+            else openMenuFor(button, false)
+          },
+        }, h(IconPipette)) : null,
+      )
     }
 
     /* ---------------------------------------------------------------- panel */
@@ -1445,10 +1570,10 @@ window.__ModuleLoader__.load({
         }, 'color-picker: design studio menu')
         ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
           name: 'conversation.input.left',
-          id: 'color-picker-trigger',
+          id: 'color-picker-tools',
           order: 40,
           label: TEXT.open,
-        }, Trigger))
+        }, ToolbarTools))
         ctx.slots.inject('conversation.input.overlay', () => {
           const disposePanel = ctx.slots.register({
             name: 'conversation.input.overlay',
