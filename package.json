@@ -64,6 +64,6 @@
   },
   "homepage": "https://github.com/MrQINbili/dsh-color-picker#readme",
   "engines": {
-    "dsh": "^0.3.0-rc.2"
+    "dsh": "^0.2.3-alpha.2 || ^0.3.0-rc.2"
   }
 }

@@ -6,7 +6,7 @@
 
 ![取色面板：图片、HEX/RGB/HSL、放大镜、区域与主色工具](docs/preview.png)
 
-> A DeepSeek Harness plugin that reads real pixel colors out of screenshots — for both the model (`pick_color` tool) and you (an eyedropper panel above the composer). Works on macOS, Windows, and Linux. Requires DeepSeek Harness `^0.3.0-rc.2`.
+> A DeepSeek Harness plugin that reads real pixel colors out of screenshots — for both the model (`pick_color` tool) and you (an eyedropper popup above the composer, opened from the design studio button's menu when that plugin is installed). Works on macOS, Windows, and Linux; supports DeepSeek Harness `^0.2.3-alpha.2 || ^0.3.0-rc.2`.
 
 ## 为什么
 
@@ -18,7 +18,7 @@
 
 | | 入口 | 谁用 |
 | --- | --- | --- |
-| 面板 | 输入框工具栏两颗吸管按钮 | 你：拖入 / 粘贴剪贴板截图，鼠标取色，区域平均，主色板，一键复制；十字按钮吸全屏 |
+| 面板 | 「设计台」按钮的上拉菜单（没有设计台时是一个「取色器菜单」按钮） | 你：拖入 / 粘贴剪贴板截图，鼠标取色，区域平均，主色板，一键复制；菜单里打开取色面板或吸取屏幕颜色 |
 | 工具 | `pick_color` | 模型：按坐标或区域读取精确 HEX / RGB / HSL，读不到就取当前对话最新的截图 |
 
 ## 安装
@@ -27,15 +27,16 @@
 
 1. **Plugins** → **Add plugin** → 选择本目录（含 `package.json` 与 `cordis.patch.yml`）；
 2. 启用 `取色器`；
-3. 新开一个对话，输入框工具栏「访问模式」右侧出现吸管按钮。
+3. 新开一个对话，输入框工具栏的「设计台」按钮点开会多出「打开取色器面板」「吸取屏幕上的颜色」两项；没有装设计台插件时显示为单个「取色器菜单」按钮。
 
-也可以直接从 GitHub 安装：`dsh plugin add <仓库地址>`。支持 macOS、Windows、Linux，DeepSeek Harness 兼容范围为 `^0.3.0-rc.2`（写在 `package.json` 的 `engines.dsh` 里）。
+也可以直接从 GitHub 安装：`dsh plugin add <仓库地址>`。支持 macOS、Windows、Linux，DeepSeek Harness 兼容范围为 `^0.2.3-alpha.2 || ^0.3.0-rc.2`（写在 `package.json` 的 `engines.dsh` 里）。
 
 也可以用 `plugin_manager` 的 `install_bundle`，`target` 指向本目录。
 
 ## 面板用法
 
 - **拖入 / 粘贴剪贴板 / 选择图片** —— 图片只在本机读取，不上传。面板只监听 Esc 收起，聊天框的 ⌘V / Ctrl+V 照常可用。
+- **上拉菜单**：点「设计台」按钮（带绿色呼吸环的小圆点）会打开菜单，第一项开关设计台，下面两项分别是打开取色面板、吸取屏幕颜色。
 - **像素模式**：移动读色，放大镜放大 15×15 像素并标出命中格；点击锁定。
 - **区域模式**：拖一个矩形，松开得到平均色、中位色和色差 `spread`。
 - **主色**：锁定点得到该像素的颜色，锁定区域得到该区域的主色；没有锁定时是整张图的主色。每次锁定、解锁都会自动刷新。
@@ -80,7 +81,7 @@ Dominant colors:
 - **`lib/color.js`** —— 色彩换算与统计。区域均值忽略全透明像素，主色用 5-bit 分桶投票后取桶内均值。
 - **`index.js`** —— 注册 `pick_color`；相对路径按会话工作目录解析；不带路径时按修改时间找附件仓库里最新的图片；提供 `/api/color-picker/state` 给面板同步 Agent 开关。
 - **`lib/state.js`** —— 持久化 `agentEnabled`，默认开启。
-- **`client.js`** —— 面板与两颗工具栏按钮。面板注册在 `conversation.input.overlay` 悬浮层；Canvas 读像素，`image-rendering: pixelated` 放大镜，主题只用 `--dsw-alias-*` token。
+- **`client.js`** —— 面板与集成的上拉菜单。面板注册在 `conversation.input.overlay` 悬浮层；菜单挂在现有「设计台」按钮上（没有设计台时用一个兜底按钮）；Canvas 读像素，`image-rendering: pixelated` 放大镜，主题只用 `--dsw-alias-*` token。
 
 解码正确性用宿主的 `sharp` 做过逐字节对照：PNG / JPEG / WebP 三张真实截图，RGBA 字节差异为 0。
 
