@@ -18,7 +18,7 @@ window.__ModuleLoader__.load({
           pick: '选择图片',
           emptyTitle: '还没有图片',
           emptyBody: `点击这里选择图片，或按 ${PASTE_KEY} 粘贴。图片只在本机读取，不会上传。`,
-          extract: '提取主色',
+          extract: '提取全部颜色',
           reset: '清空',
           copy: '复制',
           copied: '已复制',
@@ -30,17 +30,26 @@ window.__ModuleLoader__.load({
           spread: '色差',
           lockedTag: '已锁定',
           previewTag: '预览',
-          paletteEmpty: '点「提取主色」看这张图的主要颜色',
+          paletteEmpty: '图片加载后会自动显示这张图里的全部颜色',
           dropHint: '松开即读取',
           noPickYet: '移动到图片上',
+          copyHint: '点击复制',
+          clickPick: '选择图片',
+          changeImage: '更换图片',
+          paletteScopeAll: '整张图',
+          paletteScopeRegion: '选区',
+          paletteScopePoint: '取色点',
           regionSample: '区域采样',
           regionTooSmall: '区域太小，换大一点的框',
+          regionNoVisiblePixels: '区域内没有可见像素，请换一块区域',
           decodeFailed: '这张图读不出来',
           dragHint: '拖到取色器里松开',
           screenPick: '屏幕取色',
           screenCopied: '已复制到剪贴板',
           screenHint: '吸取屏幕上的颜色',
           screenUnsupported: '这个环境不支持屏幕取色，请把截图拖进面板',
+          screenCopyFailed: '复制失败，请手动复制',
+          screenFailed: '屏幕取色失败，请重试或拖入截图',
           screenCancelled: '',
           studio: '设计台',
           studioOn: '已开启',
@@ -58,7 +67,7 @@ window.__ModuleLoader__.load({
           pick: 'Choose image',
           emptyTitle: 'No image yet',
           emptyBody: `Click here to choose an image, or press ${PASTE_KEY}. The image is read locally and never uploaded.`,
-          extract: 'Extract palette',
+          extract: 'Extract all colors',
           reset: 'Clear',
           copy: 'Copy',
           copied: 'Copied',
@@ -70,17 +79,26 @@ window.__ModuleLoader__.load({
           spread: 'Spread',
           lockedTag: 'Locked',
           previewTag: 'Preview',
-          paletteEmpty: 'Run “Extract palette” to see the dominant colors',
+          paletteEmpty: 'All colors in the image are shown automatically after loading',
           dropHint: 'Release to read',
           noPickYet: 'Hover the image',
+          copyHint: 'Click to copy',
+          clickPick: 'Choose image',
+          changeImage: 'Change image',
+          paletteScopeAll: 'Whole image',
+          paletteScopeRegion: 'Region',
+          paletteScopePoint: 'Point',
           regionSample: 'Region sample',
           regionTooSmall: 'That region is too small',
+          regionNoVisiblePixels: 'That region has no visible pixels; choose another region',
           decodeFailed: 'This image could not be read',
           dragHint: 'Drop it into the picker',
           screenPick: 'Screen pick',
           screenCopied: 'Copied to clipboard',
           screenHint: 'Pick a color from the screen',
           screenUnsupported: 'Screen picking is unavailable here; drop a screenshot into the panel instead',
+          screenCopyFailed: 'Copy failed; copy manually',
+          screenFailed: 'Screen picking failed; try again or drop a screenshot',
           screenCancelled: '',
           studio: 'Design studio',
           studioOn: 'On',
@@ -139,8 +157,8 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
 .dshcp-swatch-row:hover{background:rgba(127,127,127,.05)}
 .dshcp-swatch{width:40px;height:40px;flex:none;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-layer-2)}
 .dshcp-swatch-fill{width:100%;height:100%;border-radius:9px;transition:background-color .07s linear}
-.dshcp-hex{display:flex;align-items:center;gap:6px;font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:600;letter-spacing:.02em}
-.dshcp-hex small{font-size:11px;font-weight:400;color:var(--dsw-alias-label-secondary)}
+.dshcp-hex{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;font-weight:600;letter-spacing:.02em}
+.dshcp-hex small{font-size:11px;font-weight:400;color:var(--dsw-alias-label-secondary);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dshcp-tag{animation:dshcp-fade .16s ease;display:inline-flex;align-items:center;gap:3px;padding:0 5px;height:15px;border-radius:999px;font-size:10px;font-weight:500;font-family:inherit}
 .dshcp-tag[data-kind=locked]{background:rgba(79,124,255,.18);color:#7ea2ff}
 .dshcp-tag[data-kind=preview]{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
@@ -205,7 +223,7 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
 .dshcp-stage-tool{display:grid;place-items:center;width:24px;height:24px;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:rgba(18,22,33,.78);color:#fff;font-size:11px;cursor:pointer;backdrop-filter:blur(4px);transition:background-color .14s ease,transform .1s ease,opacity .14s ease}
 .dshcp-stage-tool:hover{background:rgba(18,22,33,.95)}
 .dshcp-dropmask{position:absolute;inset:0;display:grid;place-items:center;border-radius:14px;background:rgba(20,26,40,.72);color:#fff;font-size:12px;pointer-events:none;z-index:5}
-@media (max-width:720px){.dshcp-float{width:calc(100vw - 16px)}.dshcp-body{flex-direction:column;height:auto}.dshcp-side{width:100%;height:auto}.dshcp-stage{--cp-stage:200px;height:var(--cp-stage)}}
+@media (max-width:720px){.dshcp-float{width:calc(100vw - 16px)}.dshcp-body{flex-direction:column;height:auto;min-height:0;max-height:none}.dshcp-side{width:100%;height:auto}.dshcp-stage{--cp-stage:200px;flex:none;width:100%;height:var(--cp-stage)}}
 @media (prefers-reduced-motion:reduce){.dshcp-panel,.dshcp-frame,.dshcp-chip,.dshcp-tag,.dshcp-pin,.dshcp-ghost,.dshcp-toast,.dshcp-menu{animation:none!important}.dshcp-panel,.dshcp-btn,.dshcp-chip,.dshcp-trigger,.dshcp-stage-tool,.dshcp-icon-btn,.dshcp-swatch-fill,.dshcp-copyable{transition:none!important}.ddp-ctog.on .dot::after{animation:none!important;display:none}}
 `
 
@@ -238,6 +256,13 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
     if (!Object.prototype.hasOwnProperty.call(store, 'menu')) store.menu = null
     if (!Object.prototype.hasOwnProperty.call(store, 'collapsed')) store.collapsed = false
     const listeners = shared.listeners
+    if (shared.imageReadState === undefined) shared.imageReadState = { requestId: 0, pendingUrls: new Set() }
+    const imageReadState = shared.imageReadState
+    function cancelPendingImageReads() {
+      imageReadState.requestId += 1
+      for (const url of imageReadState.pendingUrls) URL.revokeObjectURL(url)
+      imageReadState.pendingUrls.clear()
+    }
     function patch(next) {
       Object.assign(store, next)
       listeners.forEach((listener) => listener())
@@ -257,6 +282,7 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
     const clamp = (value, min, max) => Math.min(max, Math.max(min, value))
     const hex2 = (value) => clamp(Math.round(value), 0, 255).toString(16).padStart(2, '0').toUpperCase()
     const toHex = (r, g, b) => `#${hex2(r)}${hex2(g)}${hex2(b)}`
+    const toHexA = (r, g, b, a = 255) => a === 255 ? toHex(r, g, b) : `${toHex(r, g, b)}${hex2(a)}`
     const toRgb = (r, g, b, a = 255) => (a === 255 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`)
     function toHsl(r, g, b) {
       const rn = r / 255
@@ -277,6 +303,149 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
     const hslText = (r, g, b) => {
       const { h: hue, s, l } = toHsl(r, g, b)
       return `hsl(${hue}, ${s}%, ${l}%)`
+    }
+const COLOR_ANCHORS = [
+  ['#000000', '黑色', 'black'],
+  ['#1E1E1E', '炭黑', 'charcoal'],
+  ['#3B3B3B', '深灰', 'dark gray'],
+  ['#666666', '深灰', 'dark gray'],
+  ['#808080', '灰色', 'gray'],
+  ['#999B9F', '中灰', 'medium gray'],
+  ['#B8B8B8', '浅灰', 'light gray'],
+  ['#D9D9D7', '浅灰', 'light gray'],
+  ['#E8E8E5', '灰白', 'off-white'],
+  ['#FFFFFF', '白色', 'white'],
+  ['#D6D2C3', '暖米灰', 'warm beige gray'],
+  ['#CBBFA8', '米色', 'beige'],
+  ['#EFE4C8', '象牙米色', 'ivory beige'],
+  ['#696259', '深灰褐', 'dark taupe'],
+  ['#8B8680', '暖灰', 'warm gray'],
+  ['#88764A', '橄榄棕', 'olive brown'],
+  ['#8B6F47', '驼棕色', 'camel brown'],
+  ['#8B5A2B', '棕色', 'brown'],
+  ['#5C4033', '深棕色', 'dark brown'],
+  ['#3E2723', '咖啡色', 'coffee brown'],
+  ['#A0522D', '赭棕色', 'sienna brown'],
+  ['#CD853F', '浅棕色', 'light brown'],
+  ['#DEB887', '浅麦棕', 'wheat tan'],
+  ['#D2B48C', '卡其米色', 'tan'],
+  ['#F5DEB3', '小麦色', 'wheat'],
+  ['#DAA520', '金棕色', 'goldenrod'],
+  ['#B8860B', '暗金色', 'dark goldenrod'],
+  ['#F0B334', '金黄色', 'golden yellow'],
+  ['#FFD700', '金色', 'gold'],
+  ['#FFFF00', '黄色', 'yellow'],
+  ['#FFFFE0', '浅黄色', 'light yellow'],
+  ['#FFA500', '橙色', 'orange'],
+  ['#FF8C00', '深橙色', 'dark orange'],
+  ['#FF6800', '亮橙色', 'vivid orange'],
+  ['#FF4500', '橙红色', 'orange red'],
+  ['#FF0000', '红色', 'red'],
+  ['#DC143C', '绯红色', 'crimson'],
+  ['#B22222', '砖红色', 'firebrick'],
+  ['#8B0000', '深红色', 'dark red'],
+  ['#FF7F50', '珊瑚橙', 'coral'],
+  ['#FA8072', '鲑鱼粉', 'salmon'],
+  ['#F08080', '浅珊瑚粉', 'light coral'],
+  ['#FFC0CB', '粉红色', 'pink'],
+  ['#FFB6C1', '浅粉色', 'light pink'],
+  ['#FF69B4', '亮粉色', 'hot pink'],
+  ['#FF1493', '深粉色', 'deep pink'],
+  ['#C71585', '紫红色', 'medium violet red'],
+  ['#FF00FF', '洋红色', 'magenta'],
+  ['#800080', '紫色', 'purple'],
+  ['#6A0DAD', '深紫色', 'deep purple'],
+  ['#8A2BE2', '蓝紫色', 'blue violet'],
+  ['#9370DB', '中紫色', 'medium purple'],
+  ['#DDA0DD', '梅子紫', 'plum'],
+  ['#E6E6FA', '薰衣草白', 'lavender'],
+  ['#4B0082', '靛蓝色', 'indigo'],
+  ['#000080', '海军蓝', 'navy'],
+  ['#00008B', '深蓝色', 'dark blue'],
+  ['#0000CD', '中蓝色', 'medium blue'],
+  ['#0000FF', '蓝色', 'blue'],
+  ['#1E90FF', '亮蓝色', 'bright blue'],
+  ['#4169E1', '宝蓝色', 'royal blue'],
+  ['#6495ED', '浅亮蓝', 'light bright blue'],
+  ['#87CEEB', '天蓝色', 'sky blue'],
+  ['#87CEFA', '浅天蓝', 'light sky blue'],
+  ['#ADD8E6', '浅蓝色', 'light blue'],
+  ['#B0E0E6', '粉蓝色', 'powder blue'],
+  ['#C0EBFE', '浅天蓝', 'light sky blue'],
+  ['#B8DEE1', '浅青蓝', 'light cyan'],
+  ['#E0FFFF', '冰青色', 'ice cyan'],
+  ['#AFEEEE', '浅青色', 'pale turquoise'],
+  ['#00BFFF', '深天蓝', 'deep sky blue'],
+  ['#00FFFF', '青色', 'cyan'],
+  ['#00CED1', '深青蓝', 'dark turquoise'],
+  ['#05AED5', '亮青蓝', 'vivid cyan'],
+  ['#40E0D0', '绿松石色', 'turquoise'],
+  ['#20B2AA', '浅海绿', 'light sea green'],
+  ['#008080', '蓝绿色', 'teal'],
+  ['#008B8B', '深青色', 'dark cyan'],
+  ['#00A86B', '翡翠绿', 'jade green'],
+  ['#008000', '绿色', 'green'],
+  ['#006400', '深绿色', 'dark green'],
+  ['#228B22', '森林绿', 'forest green'],
+  ['#2E8B57', '海绿色', 'sea green'],
+  ['#32CD32', '鲜绿色', 'lime green'],
+  ['#ADFF2F', '黄绿色', 'green yellow'],
+  ['#9ACD32', '浅黄绿', 'yellow green'],
+  ['#808000', '橄榄色', 'olive'],
+  ['#6B8E23', '橄榄绿', 'olive drab'],
+  ['#556B2F', '深橄榄绿', 'dark olive green'],
+  ['#2F4F4F', '深青灰', 'dark slate gray'],
+  ['#5F9EA0', '灰青蓝', 'cadet blue'],
+  ['#4682B4', '钢蓝色', 'steel blue'],
+  ['#292D3E', '深海军蓝', 'deep navy'],
+]
+
+    // 仅用于给面板里的当前颜色起一个近似色名；算法与宿主 lib/color-name.js 保持一致。
+    const clampChannel = value => Math.min(255, Math.max(0, Number.isFinite(value) ? value : 0))
+    function srgbToLinear(channel) {
+      const c = clampChannel(channel) / 255
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
+    }
+    function rgbToLab(color) {
+      const r = srgbToLinear(color.r)
+      const g = srgbToLinear(color.g)
+      const b = srgbToLinear(color.b)
+      const x = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047
+      const y = (0.2126729 * r + 0.7151522 * g + 0.072175 * b)
+      const z = (0.0193339 * r + 0.119192 * g + 0.9503041 * b) / 1.08883
+      const f = t => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116)
+      const fx = f(x)
+      const fy = f(y)
+      const fz = f(z)
+      return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)]
+    }
+    function hexToRgb(hex) {
+      return {
+        r: parseInt(hex.slice(1, 3), 16),
+        g: parseInt(hex.slice(3, 5), 16),
+        b: parseInt(hex.slice(5, 7), 16),
+      }
+    }
+    const LAB_ANCHORS = COLOR_ANCHORS.map(([hex, zh, en]) => ({ hex, zh, en, lab: rgbToLab(hexToRgb(hex)) }))
+    function lookupColorName(color) {
+      const lab = rgbToLab(color)
+      let best = LAB_ANCHORS[0]
+      let bestDistance = Number.POSITIVE_INFINITY
+      for (const anchor of LAB_ANCHORS) {
+        const dl = lab[0] - anchor.lab[0]
+        const da = lab[1] - anchor.lab[1]
+        const db = lab[2] - anchor.lab[2]
+        const distance = dl * dl + da * da + db * db
+        if (distance < bestDistance) {
+          bestDistance = distance
+          best = anchor
+        }
+      }
+      return { zh: best.zh, en: best.en }
+    }
+    const approximateColorName = color => {
+      const name = lookupColorName(color)
+      return ZH ? name.zh : name.en
     }
 
     function pixelAt(image, x, y) {
@@ -324,14 +493,25 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
         }
       }
       if (count === 0) return null
-      const half = count / 2
+      const firstRank = Math.floor((count + 1) / 2)
+      const lastRank = Math.floor(count / 2) + 1
       const medianOf = (histogram) => {
         let seen = 0
+        let firstValue = 255
+        let lastValue = 255
+        let foundFirst = false
         for (let value = 0; value < 256; value += 1) {
           seen += histogram[value]
-          if (seen > half) return value
+          if (!foundFirst && seen >= firstRank) {
+            firstValue = value
+            foundFirst = true
+          }
+          if (seen >= lastRank) {
+            lastValue = value
+            break
+          }
         }
-        return 255
+        return firstRank === lastRank ? firstValue : Math.round((firstValue + lastValue) / 2)
       }
       return {
         mean: { r: Math.round(sumR / count), g: Math.round(sumG / count), b: Math.round(sumB / count), a: Math.round(sumA / count) },
@@ -341,20 +521,22 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
       }
     }
 
+    /** 面板调色板上限：足够覆盖完整界面配色，又避免连续渐变照片把 DOM 撑爆。 */
+    const MAX_FULL_PALETTE = 512
+    const PALETTE_QUANT_STEPS = [2, 4, 8, 12, 16, 24, 32, 48, 64, 96, 128, 192, 256]
+
     /**
-     * 统计一个区域里占比最高的几种颜色。
+     * 提取区域里的全部颜色（不是只取前 N 个主色）。
      *
-     * 先按精确 RGB 计数，再把每通道差值不超过 4 的颜色并成一组——截图里的
-     * 抗锯齿和压缩噪点就是这幺来的。每组的代表色是组内像素的加权平均，所以
-     * 纯色区域只会得到一个颜色，而且它就等于整块区域的均值。
+     * 平坦的界面截图保留全部精确色；颜色过多（照片噪点）时按自适应量化合并
+     * 邻近色，保证每个可见像素都归入某个展示色块，调色板仍覆盖整张图/选区。
      */
-    function dominant(image, rect, count) {
+    function completePalette(image, rect) {
       const { data } = image.pixels
       const exact = new Map()
-      const stride = rect.width * rect.height > 400_000 ? 2 : 1
       let total = 0
-      for (let y = rect.y; y < rect.y + rect.height; y += stride) {
-        for (let x = rect.x; x < rect.x + rect.width; x += stride) {
+      for (let y = rect.y; y < rect.y + rect.height; y += 1) {
+        for (let x = rect.x; x < rect.x + rect.width; x += 1) {
           const offset = (y * image.width + x) * 4
           if (data[offset + 3] === 0) continue
           const r = data[offset]
@@ -363,71 +545,83 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
           const key = (r << 16) | (g << 8) | b
           let entry = exact.get(key)
           if (entry === undefined) {
-            entry = { r: 0, g: 0, b: 0, n: 0 }
+            entry = { r: 0, g: 0, b: 0, a: 0, n: 0 }
             exact.set(key, entry)
           }
           entry.r += r
           entry.g += g
           entry.b += b
+          entry.a += data[offset + 3]
           entry.n += 1
           total += 1
         }
       }
       if (total === 0) return []
 
-      const sorted = [...exact.values()]
-        .map((entry) => ({
-          r: Math.round(entry.r / entry.n),
-          g: Math.round(entry.g / entry.n),
-          b: Math.round(entry.b / entry.n),
-          n: entry.n,
-          sum: { r: entry.r, g: entry.g, b: entry.b },
-        }))
-        .sort((a, b) => b.n - a.n)
+      const toEntry = (sum) => ({
+        r: Math.round(sum.r / sum.n),
+        g: Math.round(sum.g / sum.n),
+        b: Math.round(sum.b / sum.n),
+        a: Math.round(sum.a / sum.n),
+        share: sum.n / total,
+      })
 
-      const groups = []
-      for (const entry of sorted) {
-        const near = groups.find((group) => Math.abs(group.r - entry.r) <= 4
-          && Math.abs(group.g - entry.g) <= 4
-          && Math.abs(group.b - entry.b) <= 4)
-        if (near !== undefined) {
-          near.sum.r += entry.sum.r
-          near.sum.g += entry.sum.g
-          near.sum.b += entry.sum.b
-          near.n += entry.n
-          near.r = Math.round(near.sum.r / near.n)
-          near.g = Math.round(near.sum.g / near.n)
-          near.b = Math.round(near.sum.b / near.n)
-          continue
-        }
-        if (groups.length >= count) continue
-        groups.push({ r: entry.r, g: entry.g, b: entry.b, n: entry.n, sum: { ...entry.sum } })
+      const exactEntries = [...exact.values()]
+      if (exactEntries.length <= MAX_FULL_PALETTE) {
+        return exactEntries.map(toEntry).sort((a, b) => b.share - a.share)
       }
 
-      return groups
-        .sort((a, b) => b.n - a.n)
-        .map((group) => ({ r: group.r, g: group.g, b: group.b, share: group.n / total }))
+      for (const step of PALETTE_QUANT_STEPS) {
+        const buckets = new Map()
+        for (const entry of exactEntries) {
+          const r = Math.round(entry.r / entry.n)
+          const g = Math.round(entry.g / entry.n)
+          const b = Math.round(entry.b / entry.n)
+          const key = `${Math.floor(r / step)},${Math.floor(g / step)},${Math.floor(b / step)}`
+          let bucket = buckets.get(key)
+          if (bucket === undefined) {
+            bucket = { r: 0, g: 0, b: 0, a: 0, n: 0 }
+            buckets.set(key, bucket)
+          }
+          bucket.r += entry.r
+          bucket.g += entry.g
+          bucket.b += entry.b
+          bucket.a += entry.a
+          bucket.n += entry.n
+        }
+        if (buckets.size > MAX_FULL_PALETTE) continue
+        return [...buckets.values()].map(toEntry).sort((a, b) => b.share - a.share)
+      }
+
+      // 理论兜底：step 256 只会剩一个桶。
+      const all = exactEntries.reduce((sum, entry) => {
+        sum.r += entry.r; sum.g += entry.g; sum.b += entry.b; sum.a += entry.a; sum.n += entry.n
+        return sum
+      }, { r: 0, g: 0, b: 0, a: 0, n: 0 })
+      return [toEntry(all)]
     }
 
-    /** 锁定对象对应的主色：锁的是区域就统计区域，否则统计整张图。 */
-    function computePalette(image, locked, count = 8) {
+    /** 锁定对象对应的完整调色板：锁的是区域就统计区域，否则统计整张图。 */
+    function computePalette(image, locked) {
       if (image === null) return []
       if (locked !== null && locked.kind === 'point') {
-        const { r, g, b } = locked.color
-        return [{ r, g, b, share: 1, hex: toHex(r, g, b) }]
+        const { r, g, b, a = 255 } = locked.color
+        return [{ r, g, b, a, share: 1, hex: toHexA(r, g, b, a) }]
       }
       const rect = locked !== null && locked.kind === 'region'
         ? { x: locked.x, y: locked.y, width: locked.width, height: locked.height }
         : { x: 0, y: 0, width: image.width, height: image.height }
-      return dominant(image, rect, count).map((entry) => ({
+      return completePalette(image, rect).map((entry) => ({
         ...entry,
-        hex: toHex(entry.r, entry.g, entry.b),
+        hex: toHexA(entry.r, entry.g, entry.b, entry.a),
       }))
     }
 
     /* ---------------------------------------------------------------- image */
 
     function setImage(loaded) {
+      // 换图或清空都会让所有尚未完成的旧读取失效，避免旧请求晚到后覆盖/复活。
+      cancelPendingImageReads()
       if (store.image !== null && store.image.url) URL.revokeObjectURL(store.image.url)
       patch({
         image: loaded,
@@ -441,9 +635,17 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
     }
 
     function readImageFile(file, onDone, onError) {
+      cancelPendingImageReads()
+      const requestId = imageReadState.requestId
       const url = URL.createObjectURL(file)
+      imageReadState.pendingUrls.add(url)
+      const isStale = () => imageReadState.requestId !== requestId
+      const discard = () => {
+        if (imageReadState.pendingUrls.delete(url)) URL.revokeObjectURL(url)
+      }
       const image = new Image()
       image.onload = () => {
+        if (isStale()) { discard(); return }
         try {
           const canvas = document.createElement('canvas')
           canvas.width = image.naturalWidth
@@ -451,6 +653,7 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
           const context = canvas.getContext('2d', { willReadFrequently: true })
           context.drawImage(image, 0, 0)
           const pixels = context.getImageData(0, 0, canvas.width, canvas.height)
+          imageReadState.pendingUrls.delete(url)
           onDone({
             url,
             name: file.name || 'image',
@@ -460,13 +663,13 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
             pixels,
           })
         } catch (error) {
-          URL.revokeObjectURL(url)
-          onError(error)
+          discard()
+          if (!isStale()) onError(error)
         }
       }
       image.onerror = () => {
-        URL.revokeObjectURL(url)
-        onError(new Error(TEXT.decodeFailed))
+        discard()
+        if (!isStale()) onError(new Error(TEXT.decodeFailed))
       }
       image.src = url
     }
@@ -555,7 +758,7 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
 
     /** 点一下就复制，并在数值上方（放不下时下方）冒一个「已复制参数」气泡。 */
     function CopyValue({ value, children, className, style, onHover, toastBelow }) {
-      const [done, setDone] = React.useState(false)
+      const [copiedValue, setCopiedValue] = React.useState(null)
       const timer = React.useRef(null)
       React.useEffect(() => () => window.clearTimeout(timer.current), [])
       const interactive = typeof value === 'string' && value !== ''
@@ -563,9 +766,10 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
       if (!interactive) return h('span', { className: `${base} dshcp-copyable-empty`, style }, children)
       const onClick = async () => {
         if (!(await copyText(value))) return
-        setDone(true)
+        // 记录实际复制成功的值，之后悬停换色或换图都不会让提示串成新值。
+        setCopiedValue(value)
         window.clearTimeout(timer.current)
-        timer.current = window.setTimeout(() => setDone(false), 1200)
+        timer.current = window.setTimeout(() => setCopiedValue(null), 1200)
       }
       return h('span', {
         className: base,
@@ -578,7 +782,7 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
         onClick: () => { void onClick() },
       },
         children,
-        done ? h('span', { className: 'dshcp-toast', 'data-below': toastBelow ? 'true' : 'false' }, `${TEXT.copied} · ${value}`) : null,
+        copiedValue !== null ? h('span', { className: 'dshcp-toast', 'data-below': toastBelow ? 'true' : 'false' }, `${TEXT.copied} · ${copiedValue}`) : null,
       )
     }
 
@@ -589,6 +793,7 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
       } catch {}
       // 某些系统或窗口未获焦点时 Clipboard API 会被拒绝，退回选中复制。
       try {
+        const previousFocus = typeof document !== 'undefined' && document.activeElement && document.activeElement !== document.body ? document.activeElement : null
         const area = document.createElement('textarea')
         area.value = text
         area.setAttribute('readonly', '')
@@ -597,11 +802,17 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
         area.style.left = '0'
         area.style.opacity = '0'
         area.style.pointerEvents = 'none'
-        document.body.appendChild(area)
-        area.select()
-        const copied = typeof document.execCommand === 'function' && document.execCommand('copy')
-        area.remove()
-        return copied === true
+        try {
+          document.body.appendChild(area)
+          area.select()
+          return typeof document.execCommand === 'function' && document.execCommand('copy') === true
+        } finally {
+          area.remove()
+          // 回退复制会短暂抢焦点，结束后把焦点还给原来的输入控件。
+          if (previousFocus && typeof previousFocus.focus === 'function' && (typeof document.contains !== 'function' || document.contains(previousFocus))) {
+            try { previousFocus.focus({ preventScroll: true }) } catch {}
+          }
+        }
       } catch {
         return false
       }
@@ -610,26 +821,29 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
     /** 调系统取色器吸屏幕上的颜色，结果交给右下角的小卡片，不打开面板。 */
     async function pickFromScreen() {
       if (typeof window.EyeDropper !== 'function') {
-        patch({ screenError: TEXT.screenUnsupported })
+        patch({ screen: null, screenError: TEXT.screenUnsupported })
         return
       }
-      patch({ screenError: null })
+      patch({ screen: null, screenError: null })
       try {
         const result = await new window.EyeDropper().open()
         const hex = String(result.sRGBHex || '').toUpperCase()
         if (!/^#[0-9A-F]{6}$/.test(hex)) return
-        void copyText(hex)
+        const copied = await copyText(hex)
         patch({
           screen: {
             hex,
             r: parseInt(hex.slice(1, 3), 16),
             g: parseInt(hex.slice(3, 5), 16),
             b: parseInt(hex.slice(5, 7), 16),
+            copied,
           },
           screenError: null,
         })
-      } catch {
-        // 用 Esc 关掉系统取色器不算失败，静默即可。
+      } catch (error) {
+        // 用 Esc 关掉系统取色器不算失败；其余错误明确提示，而不是继续显示已复制。
+        if (error && typeof error === 'object' && error.name === 'AbortError') return
+        patch({ screen: null, screenError: TEXT.screenFailed })
       }
     }
 
@@ -710,6 +924,7 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
 
       if (!visible) return null
 
+      const copied = state.screen !== null && state.screen.copied === true
       return h('div', { className: 'dshcp-screen-pop', ref, 'data-color-picker': 'true' },
         state.screen === null
           ? h('span', { className: 'dshcp-muted' }, state.screenError)
@@ -719,11 +934,11 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
                   h('div', { className: 'dshcp-swatch-fill', style: { background: state.screen.hex } }),
                 ),
                 h(CopyValue, { value: state.screen.hex, className: 'dshcp-hex' }, state.screen.hex),
-                h('span', { className: 'dshcp-screen-check', title: TEXT.screenCopied },
+                copied ? h('span', { className: 'dshcp-screen-check', title: TEXT.screenCopied },
                   h(IconClipboardCheck),
-                ),
+                ) : null,
               ),
-              h('div', { key: 'hint', className: 'dshcp-screen-hint' }, TEXT.screenCopied),
+              h('div', { key: 'hint', className: 'dshcp-screen-hint' }, copied ? TEXT.screenCopied : TEXT.screenCopyFailed),
             ],
       )
     }
@@ -755,7 +970,8 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
       }, [menu])
 
       React.useEffect(() => {
-        if (menu !== null && menu.hasStudio && state.collapsed !== true) patch({ menu: null })
+        // 不管有没有设计台，菜单只允许从折叠态的触发器打开；触发器消失时一并关闭。
+        if (menu !== null && state.collapsed !== true) patch({ menu: null })
       }, [menu, state.collapsed])
 
       if (menu === null) return null
@@ -1039,6 +1255,11 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
       const imageRef = React.useRef(null)
       const dragRef = React.useRef(null)
       const handlers = React.useRef({ move: null, up: null })
+      const cancelDrag = () => {
+        if (dragRef.current === null) return
+        dragRef.current = null
+        setGhost(null)
+      }
 
       const toPixel = React.useCallback((event) => {
         const element = imageRef.current
@@ -1072,11 +1293,14 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
 
       const onDown = (event) => {
         if (image === null) return
+        if ((event.button !== undefined && event.button !== 0) || event.isPrimary === false) return
         const point = toPixel(event)
         if (point === null) return
         event.preventDefault()
-        dragRef.current = { start: point, moved: false }
+        dragRef.current = { start: point, moved: false, pointerId: event.pointerId }
         setGhost(null)
+        // 捕获指针，拖到窗口外松开也能收到 pointerup/cancel，不会残留活动拖拽。
+        try { event.currentTarget?.setPointerCapture?.(event.pointerId) } catch {}
       }
 
       const onUp = (event) => {
@@ -1101,7 +1325,7 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
           }
           const stats = regionStats(image, rect)
           if (stats === null) {
-            patch({ message: TEXT.regionTooSmall })
+            patch({ message: TEXT.regionNoVisiblePixels })
             return
           }
           const lockedRegion = { kind: 'region', ...rect, color: stats.mean, stats }
@@ -1133,20 +1357,37 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
 
       React.useEffect(() => {
         const onWindowMove = (event) => {
-          if (dragRef.current !== null) handlers.current.move?.(event)
+          if (dragRef.current === null) return
+          if (dragRef.current.pointerId !== undefined && event.pointerId !== undefined && dragRef.current.pointerId !== event.pointerId) return
+          handlers.current.move?.(event)
         }
         const onWindowUp = (event) => {
-          if (dragRef.current !== null) handlers.current.up?.(event)
+          if (dragRef.current === null) return
+          if (dragRef.current.pointerId !== undefined && event.pointerId !== undefined && dragRef.current.pointerId !== event.pointerId) return
+          handlers.current.up?.(event)
+        }
+        const onWindowCancel = () => {
+          dragRef.current = null
+          setGhost(null)
         }
         window.addEventListener('pointermove', onWindowMove)
         window.addEventListener('pointerup', onWindowUp)
-        window.addEventListener('pointercancel', onWindowUp)
+        window.addEventListener('pointercancel', onWindowCancel)
         return () => {
+          dragRef.current = null
           window.removeEventListener('pointermove', onWindowMove)
           window.removeEventListener('pointerup', onWindowUp)
-          window.removeEventListener('pointercancel', onWindowUp)
+          window.removeEventListener('pointercancel', onWindowCancel)
         }
       }, [])
+
+      // 换图/清空时主动丢弃未完成的拖拽，避免旧起点被带到下一张图。
+      React.useEffect(() => {
+        if (dragRef.current !== null) {
+          dragRef.current = null
+          setGhost(null)
+        }
+      }, [image])
 
       handlers.current.move = onMove
       handlers.current.up = onUp
@@ -1159,6 +1400,7 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
         className: 'dshcp-stage',
         onPointerDown: (event) => {
           if (event.target !== event.currentTarget) return
+          if ((event.button !== undefined && event.button !== 0) || event.isPrimary === false) return
           if (state.locked === null) return
           patch({
             locked: null,
@@ -1193,6 +1435,8 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
                   onPointerMove: onMove,
                   onPointerDown: onDown,
                   onPointerUp: onUp,
+                  onPointerCancel: cancelDrag,
+                  onLostPointerCapture: cancelDrag,
                   onPointerLeave: onLeave,
                 }),
                 shownRect === null ? null : h('div', {
@@ -1245,7 +1489,7 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
       const values = color === null
         ? null
         : {
-            hex: toHex(color.r, color.g, color.b),
+            hex: toHexA(color.r, color.g, color.b, color.a),
             rgb: toRgb(color.r, color.g, color.b, color.a),
             hsl: hslText(color.r, color.g, color.b),
           }
@@ -1283,7 +1527,7 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
           ),
           h('div', { style: { minWidth: 0 } },
             h('div', { className: 'dshcp-hex' },
-              values === null ? h('small', null, TEXT.noPickYet) : values.hex,
+              values === null ? h('small', null, TEXT.noPickYet) : h(React.Fragment, null, values.hex, h('small', { title: approximateColorName(color) }, approximateColorName(color))),
             ),
             h('div', { className: 'dshcp-muted', style: { display: 'flex', alignItems: 'center', gap: 6 } },
               tag,
@@ -1321,8 +1565,8 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
                   key: `${state.paletteScope}-${entry.hex}-${index}`,
                   type: 'button',
                   className: 'dshcp-chip',
-                  style: { '--i': index },
-                  title: `${entry.hex} · ${toRgb(entry.r, entry.g, entry.b)} · ${(entry.share * 100).toFixed(1)}%`,
+                  style: { '--i': Math.min(index, 12) },
+                  title: `${approximateColorName({ r: entry.r, g: entry.g, b: entry.b })} ${entry.hex} · ${toRgb(entry.r, entry.g, entry.b, entry.a)} · ${(entry.share * 100).toFixed(1)}%`,
                   onMouseDown: keepFocus,
                   onClick: () => { void copyText(entry.hex) },
                 },

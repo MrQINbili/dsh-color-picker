@@ -52,7 +52,10 @@
   ],
   "license": "CC-BY-NC-ND-4.0",
   "scripts": {
-    "check": "node scripts/check-client.cjs"
+    "check": "node scripts/check-client.cjs",
+    "test": "node --test test/pick-color.test.mjs test/attachment-context.test.mjs test/session-audit.test.mjs test/color-name.test.mjs test/client-color-name.test.mjs test/client-behavior.test.mjs test/png.test.mjs test/attachments.test.mjs test/color.test.mjs",
+    "audit": "node scripts/audit-sessions.mjs",
+    "check:all": "npm run check && npm test"
   },
   "author": "MrQINbili",
   "repository": {
