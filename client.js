@@ -42,10 +42,6 @@ window.__ModuleLoader__.load({
           screenHint: '吸取屏幕上的颜色',
           screenUnsupported: '这个环境不支持屏幕取色，请把截图拖进面板',
           screenCancelled: '',
-          agentLabel: 'Agent 可调用',
-          agentOn: 'Agent 已开启调用 pick_color，点击关闭',
-          agentOff: 'Agent 已禁止调用 pick_color，点击开启',
-          agentUnavailable: '读不到宿主状态，请确认取色器宿主已加载',
           studio: '设计台',
           studioOn: '已开启',
           studioOff: '已关闭',
@@ -86,10 +82,6 @@ window.__ModuleLoader__.load({
           screenHint: 'Pick a color from the screen',
           screenUnsupported: 'Screen picking is unavailable here; drop a screenshot into the panel instead',
           screenCancelled: '',
-          agentLabel: 'Agent can call',
-          agentOn: 'Agent may call pick_color. Click to turn off',
-          agentOff: 'Agent may not call pick_color. Click to turn on',
-          agentUnavailable: 'Cannot reach the host; make sure the color picker host is loaded',
           studio: 'Design studio',
           studioOn: 'On',
           studioOff: 'Off',
@@ -127,14 +119,6 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
 .dshcp-head{display:flex;align-items:center;gap:8px}
 .dshcp-head-title{font-size:13px;font-weight:600}
 .dshcp-head-hint{flex:1;min-width:0;font-size:12px;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dshcp-agent{display:inline-flex;align-items:center;gap:6px;flex:none;height:24px;padding:0 8px 0 9px;border:1px solid var(--dsw-alias-border-l1);border-radius:999px;background:transparent;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1;cursor:pointer;white-space:nowrap;transition:border-color .15s ease,color .15s ease,background-color .15s ease}
-.dshcp-agent:hover{border-color:var(--dsw-alias-border-l2);color:var(--dsw-alias-label-primary)}
-.dshcp-agent[data-on=true]{color:#7ea2ff;border-color:rgba(79,124,255,.42)}
-.dshcp-agent:disabled{opacity:.55;cursor:default}
-.dshcp-switch-track{position:relative;width:22px;height:12px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);box-shadow:inset 0 0 0 1px var(--dsw-alias-border-l1);transition:background-color .16s ease}
-.dshcp-agent[data-on=true] .dshcp-switch-track{background:#4F7CFF;box-shadow:none}
-.dshcp-switch-knob{position:absolute;top:2px;left:2px;width:8px;height:8px;border-radius:50%;background:var(--dsw-alias-label-secondary);transition:transform .16s cubic-bezier(.2,.8,.2,1),background-color .16s ease}
-.dshcp-agent[data-on=true] .dshcp-switch-knob{transform:translateX(10px);background:#fff}
 .dshcp-icon-btn{display:grid;place-items:center;width:26px;height:26px;flex:none;border:none;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;transition:background-color .14s ease,color .14s ease,transform .1s ease}
 .dshcp-icon-btn:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
 .dshcp-body{display:flex;gap:8px;align-items:flex-start;height:236px;min-height:236px;max-height:236px;overflow:visible;transition:height .2s cubic-bezier(.2,.8,.2,1)}
@@ -1354,52 +1338,6 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
       const inputRef = React.useRef(null)
       const panelRef = React.useRef(null)
       const [mounted, setMounted] = React.useState(state.open)
-      const [agentEnabled, setAgentEnabled] = React.useState(true)
-      const [agentBusy, setAgentBusy] = React.useState(false)
-      const [agentError, setAgentError] = React.useState(null)
-
-      React.useEffect(() => {
-        if (!state.open) return undefined
-        let alive = true
-        fetch('/api/color-picker/state', { cache: 'no-store' })
-          .then((response) => (response.ok ? response.json() : Promise.reject(new Error('bad status'))))
-          .then((body) => {
-            if (!alive) return
-            if (body !== null && body.ok === true && typeof body.agentEnabled === 'boolean') {
-              setAgentEnabled(body.agentEnabled)
-              setAgentError(null)
-            } else {
-              setAgentError(TEXT.agentUnavailable)
-            }
-          })
-          .catch(() => {
-            if (alive) setAgentError(TEXT.agentUnavailable)
-          })
-        return () => { alive = false }
-      }, [state.open])
-
-      const toggleAgent = async () => {
-        if (agentBusy) return
-        setAgentBusy(true)
-        try {
-          const response = await fetch('/api/color-picker/state', {
-            method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ agentEnabled: !agentEnabled }),
-          })
-          const body = await response.json().catch(() => null)
-          if (!response.ok || body === null || body.ok !== true || typeof body.agentEnabled !== 'boolean') {
-            throw new Error('bad response')
-          }
-          setAgentEnabled(body.agentEnabled)
-          setAgentError(null)
-        } catch {
-          setAgentError(TEXT.agentUnavailable)
-        } finally {
-          setAgentBusy(false)
-        }
-      }
-
       React.useEffect(() => {
         if (state.open) {
           setMounted(true)
@@ -1525,21 +1463,6 @@ html[data-dshcp-collapsed=true] .ddp-ctog:hover:not(:disabled)::after{opacity:.9
           h(IconPipette, { size: 15 }),
           h('span', { className: 'dshcp-head-title' }, TEXT.title),
           h('span', { className: 'dshcp-head-hint' }, state.dragging ? TEXT.dragHint : state.image === null ? TEXT.hint : TEXT.hintActive),
-          h('button', {
-            type: 'button', className: 'dshcp-agent', role: 'switch',
-            'aria-checked': agentEnabled ? 'true' : 'false',
-            'aria-label': TEXT.agentLabel,
-            'data-on': agentEnabled ? 'true' : 'false',
-            disabled: agentBusy,
-            title: agentError !== null ? agentError : agentEnabled ? TEXT.agentOn : TEXT.agentOff,
-            onMouseDown: keepFocus,
-            onClick: () => { void toggleAgent() },
-          },
-            h('span', null, TEXT.agentLabel),
-            h('span', { className: 'dshcp-switch-track' },
-              h('span', { className: 'dshcp-switch-knob' }),
-            ),
-          ),
           h('button', {
             type: 'button', className: 'dshcp-icon-btn', 'aria-label': TEXT.close, title: TEXT.close,
             onMouseDown: keepFocus,

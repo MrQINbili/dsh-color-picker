@@ -8,7 +8,6 @@
 import { readFile, stat } from 'node:fs/promises'
 import { isAbsolute, resolve } from 'node:path'
 import { describeAge, latestAttachmentImage } from './lib/attachments.js'
-import { loadState, saveState } from './lib/state.js'
 import {
   clampRect,
   dominantColors,
@@ -252,7 +251,7 @@ function formatValue(value) {
  * 创建工具定义，绑定到插件上下文。
  * @param {any} ctx
  */
-function createDefinition(ctx, isAgentEnabled) {
+function createDefinition(ctx) {
   /**
    * 解析会话工作目录，好让相对路径和用户看到的一致。
    * @param {{ agent?: { id: string } }} exec
@@ -360,9 +359,6 @@ function createDefinition(ctx, isAgentEnabled) {
       return { card: 'generic', title: `Pick color (${mode})`, kind: 'read' }
     },
     async execute(rawArgs, exec) {
-      if (isAgentEnabled !== undefined && !isAgentEnabled()) {
-        throw new Error('The color picker is turned off for the agent in the picker panel. Ask the user to turn it back on.')
-      }
       if (exec.agent !== undefined) {
         const texts = recentUserText.get(exec.agent.id)
         if (texts !== undefined && texts.length > 0 && !COLOR_INTENT.test(texts.join('\n'))) {
@@ -476,68 +472,6 @@ function createDefinition(ctx, isAgentEnabled) {
   }
 }
 
-/** 面板和宿主之间同步开关的路由。 */
-const STATE_PATH = '/api/color-picker/state'
-
-/** 取 authority 里的主机名：小写，去掉端口与 IPv6 方括号。 */
-function hostNameOf(authority) {
-  let host = String(authority ?? '').trim().toLowerCase()
-  if (host.startsWith('[')) {
-    const end = host.indexOf(']')
-    if (end === -1) return null
-    host = host.slice(1, end)
-    return host === '' ? null : host
-  }
-  const idx = host.lastIndexOf(':')
-  if (idx !== -1 && host.indexOf(':') === idx) host = host.slice(0, idx)
-  return host === '' ? null : host
-}
-
-/** 只接受本机页面的同源请求，拒绝跨站与 DNS rebinding。 */
-function isTrustedRequest(req, bindHost) {
-  const raw = req.headers?.host
-  if (typeof raw !== 'string' || raw === '') return false
-  const host = hostNameOf(raw)
-  if (host === null) return false
-  const loopback = host === 'localhost' || host === '::1' || /^127\.\d{1,3}\.\d{1,3}\.\d{1,3}$/.test(host) || host === '::ffff:127.0.0.1'
-  const bind = typeof bindHost === 'string' && bindHost !== '' ? hostNameOf(bindHost) : null
-  if (!loopback && (bind === null || host !== bind)) return false
-  if (req.headers['sec-fetch-site'] === 'cross-site') return false
-  const origin = req.headers.origin
-  if (typeof origin === 'string' && origin !== '') {
-    try {
-      if (new URL(origin).host.toLowerCase() !== String(req.headers.host ?? '').toLowerCase()) return false
-    } catch {
-      return false
-    }
-  }
-  return true
-}
-
-/** 读取并解析一个很小的 JSON 请求体。 */
-async function readJsonBody(req, limit = 8192) {
-  const chunks = []
-  let size = 0
-  for await (const chunk of req) {
-    size += chunk.length
-    if (size > limit) throw new Error('Request body is too large')
-    chunks.push(chunk)
-  }
-  const text = Buffer.concat(chunks).toString('utf8').trim()
-  return text === '' ? null : JSON.parse(text)
-}
-
-/** 输出一条 JSON 响应，不缓存。 */
-function sendJson(res, status, body) {
-  const text = JSON.stringify(body)
-  res.writeHead(status, {
-    'content-type': 'application/json; charset=utf-8',
-    'cache-control': 'no-store',
-    'content-length': Buffer.byteLength(text),
-  })
-  res.end(text)
-}
-
 /**
  * 注册工具、提示词和面板开关。
  * @param {any} ctx
@@ -550,74 +484,23 @@ export function apply(ctx) {
     return next()
   }), 'color-picker: track user intent')
 
-  const state = loadState()
   const prompts = ctx.get('systemPrompt')
-  const definition = createDefinition(ctx, () => state.agentEnabled)
-
-  let disposeTool = null
-  let disposePrompt = null
-  const registerAgent = () => {
-    if (disposeTool === null) disposeTool = ctx.tools.register(definition)
-    if (prompts !== undefined && disposePrompt === null) {
-      disposePrompt = prompts.section({
-        name: 'color-picker',
-        order: 120,
-        text: 'pick_color reads exact pixel colors. Call it only when the user explicitly asks for a color, a hex code, '
-          + 'or a palette from an image. An attached screenshot is not by itself a request to sample colors: if the user '
-          + 'asks what the picture shows or comments on its content, answer without calling it.',
-      })
-    }
-  }
-  const unregisterAgent = () => {
-    if (disposePrompt !== null) {
-      disposePrompt()
-      disposePrompt = null
-    }
-    if (disposeTool !== null) {
-      disposeTool()
-      disposeTool = null
-    }
-  }
-  const setAgentEnabled = async (enabled) => {
-    state.agentEnabled = enabled
-    if (enabled) registerAgent()
-    else unregisterAgent()
-    await saveState(state)
-  }
+  const definition = createDefinition(ctx)
 
   ctx.effect(() => {
-    if (state.agentEnabled) registerAgent()
-    return unregisterAgent
+    const disposeTool = ctx.tools.register(definition)
+    const disposePrompt = prompts !== undefined
+      ? prompts.section({
+          name: 'color-picker',
+          order: 120,
+          text: 'pick_color reads exact pixel colors. Call it only when the user explicitly asks for a color, a hex code, '
+            + 'or a palette from an image. An attached screenshot is not by itself a request to sample colors: if the user '
+            + 'asks what the picture shows or comments on its content, answer without calling it.',
+        })
+      : null
+    return () => {
+      if (disposePrompt !== null) disposePrompt()
+      disposeTool()
+    }
   }, 'color-picker: pick_color')
-
-  const webServer = ctx.get('webServer')
-  if (webServer !== undefined) {
-    const bindHost = typeof webServer.host === 'string' ? webServer.host : ''
-    ctx.effect(() => webServer.register({
-      kind: 'exact',
-      path: STATE_PATH,
-      auth: 'anonymous',
-      handler: async (req, res) => {
-        try {
-          if (!isTrustedRequest(req, bindHost)) {
-            return sendJson(res, 403, { ok: false, error: 'forbidden' })
-          }
-          if (req.method === 'GET' || req.method === 'HEAD') {
-            return sendJson(res, 200, { ok: true, agentEnabled: state.agentEnabled })
-          }
-          if (req.method !== 'POST') {
-            return sendJson(res, 405, { ok: false, error: 'method' })
-          }
-          const body = await readJsonBody(req)
-          if (body === null || typeof body.agentEnabled !== 'boolean') {
-            return sendJson(res, 400, { ok: false, error: 'invalid' })
-          }
-          await setAgentEnabled(body.agentEnabled)
-          return sendJson(res, 200, { ok: true, agentEnabled: state.agentEnabled })
-        } catch (error) {
-          return sendJson(res, 500, { ok: false, error: 'failed', message: String(error?.message ?? error) })
-        }
-      },
-    }), 'color-picker: state route')
-  }
 }

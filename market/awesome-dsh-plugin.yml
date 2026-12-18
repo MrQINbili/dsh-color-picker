@@ -1,6 +1,6 @@
 url: https://github.com/MrQINbili/dsh-color-picker
 name: MrQINbili/dsh-color-picker
-category: ui
+category: tools
 icon: https://raw.githubusercontent.com/MrQINbili/dsh-color-picker/main/assets/icon-180.png
 description:
   en: 'Reads exact pixel colors from screenshots through an eyedropper popup above the composer and a pick_color tool for the agent, with HEX, RGB, HSL, region averages, and dominant palettes; two eyedropper buttons sit beside the design-studio toggle when the composer has room and collapse into its pop-up menu when space runs out. Supports macOS, Windows, and Linux.'

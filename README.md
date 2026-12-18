@@ -6,7 +6,7 @@
 
 ![取色面板：图片、HEX/RGB/HSL、放大镜、区域与主色工具](docs/preview.png)
 
-> A DeepSeek Harness plugin that reads real pixel colors out of screenshots — for both the model (`pick_color` tool) and you (an eyedropper popup above the composer, opened from the design studio button's menu when that plugin is installed). Works on macOS, Windows, and Linux; supports DeepSeek Harness `^0.2.3-alpha.2 || ^0.3.0-rc.2`.
+> A DeepSeek Harness plugin that reads real pixel colors out of screenshots — for both the model (`pick_color` tool) and you (an eyedropper popup above the composer, opened from the design studio button's menu when that plugin is installed). Works on macOS, Windows, and Linux; supports DeepSeek Harness `^0.2.3 || ^0.3.0-rc.2`.
 
 ## 为什么
 
@@ -29,7 +29,7 @@
 2. 启用 `取色器`；
 3. 新开一个对话，输入框工具栏出现两颗取色按钮；空间够时「设计台」按钮保持原样，一次点击直接切换设计台。横向空间放不下时两颗取色按钮自动收进「设计台」按钮的上拉菜单，按钮右侧出现箭头，菜单里包含设计台开关和两个取色入口。没有装设计台插件时，收起状态下显示一个兜底的「取色器菜单」按钮。
 
-也可以直接从 GitHub 安装：`dsh plugin add <仓库地址>`。支持 macOS、Windows、Linux，DeepSeek Harness 兼容范围为 `^0.2.3-alpha.2 || ^0.3.0-rc.2`（写在 `package.json` 的 `engines.dsh` 里）。
+也可以直接从 GitHub 安装：`dsh plugin add <仓库地址>`。支持 macOS、Windows、Linux，DeepSeek Harness 兼容范围为 `^0.2.3 || ^0.3.0-rc.2`（写在 `package.json` 的 `engines.dsh` 里）。
 
 也可以用 `plugin_manager` 的 `install_bundle`，`target` 指向本目录。
 
@@ -41,7 +41,7 @@
 - **区域模式**：拖一个矩形，松开得到平均色、中位色和色差 `spread`。
 - **主色**：锁定点得到该像素的颜色，锁定区域得到该区域的主色；没有锁定时是整张图的主色。每次锁定、解锁都会自动刷新。
 - **悬浮窗**：面板挂在 `conversation.input.overlay` 槽位上，贴着输入框卡片顶部上方弹出（弹窗形式），打开时不会挤压对话和排版。
-- **Agent 开关**：标题栏右侧的「Agent 可调用」开关控制模型能否调用 `pick_color`。关闭后工具和对应的提示词都会撤下，设置保存在 `$DSH_HOME/plugin-data/dsh-color-picker/state.json`（默认 `~/.dsh`，Windows 为 `%USERPROFILE%\.dsh`）。
+- **AI 调用**：`pick_color` 默认始终注册，供 Agent 按用户请求取色；取色面板内不再单独放 Agent 开关，外部「设计台」按钮负责对应工具权限。
 - 复制 HEX / RGB / HSL，或「复制给模型」生成一句带坐标的描述。
 - 有图时右上角浮着「换图」和「清空」，底部不再占一行按钮。
 
@@ -79,8 +79,7 @@ Dominant colors:
 - **`lib/png.js`** —— 零依赖 PNG 解码器：调色板、灰度、RGB、Alpha、16 位、Adam7 隔行都支持，`node:zlib` 解压后按 PNG 规范反滤波。
 - **`lib/image.js`** —— 统一解码入口。PNG 走内置解码器；JPEG / WebP / GIF 使用宿主自带的 `sharp`（自动探测 macOS、Windows、Linux 桌面版的 `app.asar` 与 `app` 目录，也会从 `node_modules` 解析），macOS 另有 `sips` 兜底。
 - **`lib/color.js`** —— 色彩换算与统计。区域均值忽略全透明像素，主色用 5-bit 分桶投票后取桶内均值。
-- **`index.js`** —— 注册 `pick_color`；相对路径按会话工作目录解析；不带路径时按修改时间找附件仓库里最新的图片；提供 `/api/color-picker/state` 给面板同步 Agent 开关。
-- **`lib/state.js`** —— 持久化 `agentEnabled`，默认开启。
+- **`index.js`** —— 注册 `pick_color` 和对应提示词；相对路径按会话工作目录解析；不带路径时按修改时间找附件仓库里最新的图片；不再注册任何 HTTP 路由。
 - **`client.js`** —— 面板与集成的上拉菜单。面板注册在 `conversation.input.overlay` 悬浮层；工具栏按钮根据实际测量出的组件宽度动态显隐，放不下时收进挂在「设计台」按钮上的上拉菜单（菜单贴合按钮正上方）；Canvas 读像素，`image-rendering: pixelated` 放大镜，主题只用 `--dsw-alias-*` token。
 
 解码正确性用宿主的 `sharp` 做过逐字节对照：PNG / JPEG / WebP 三张真实截图，RGBA 字节差异为 0。
