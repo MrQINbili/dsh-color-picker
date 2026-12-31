@@ -4,9 +4,9 @@
 
 > 这个项目以中文为主：文档、代码注释、提交信息都是中文。英文只出现在两处——给模型读的工具描述与报错，以及给机器读的标识符。
 
-![取色面板：图片、HEX/RGB/HSL、放大镜、区域与主色工具](docs/preview.png)
+![取色面板：图片、HEX/RGB/HSL、放大镜、区域平均与完整调色板](docs/preview.png)
 
-> A DeepSeek Harness plugin that reads real pixel colors out of screenshots — for both the model (`pick_color` tool) and you (an eyedropper popup above the composer, opened from the design studio button's menu when that plugin is installed). Works on macOS, Windows, and Linux; supports DeepSeek Harness `^0.2.3 || ^0.3.0-rc.2`.
+> A DeepSeek Harness plugin that reads real pixel colors out of screenshots — for both the model (`pick_color` tool) and you (an eyedropper popup above the composer, opened from the design studio button's menu when that plugin is installed). Works on macOS, Windows, and Linux; supports DeepSeek Harness `^0.2.3 || ^0.3.0-rc.2 || ^0.4.0-rc.2`.
 
 ## 为什么
 
@@ -29,7 +29,9 @@
 2. 启用 `取色器`；
 3. 新开一个对话，输入框工具栏出现两颗取色按钮；空间够时「设计台」按钮保持原样，一次点击直接切换设计台。横向空间放不下时两颗取色按钮自动收进「设计台」按钮的上拉菜单，按钮右侧出现箭头，菜单里包含设计台开关和两个取色入口。没有装设计台插件时，收起状态下显示一个兜底的「取色器菜单」按钮。
 
-也可以直接从 GitHub 安装：`dsh plugin add <仓库地址>`。支持 macOS、Windows、Linux，DeepSeek Harness 兼容范围为 `^0.2.3 || ^0.3.0-rc.2`（写在 `package.json` 的 `engines.dsh` 里）。
+也可以直接从 GitHub 安装：`dsh plugin add <仓库地址>`。支持 macOS、Windows、Linux，DeepSeek Harness 兼容范围为 `^0.2.3 || ^0.3.0-rc.2 || ^0.4.0-rc.2`（写在 `package.json` 的 `engines.dsh` 里）。
+
+`package.json` 还声明了 DSH 0.4 的 `dsh.manifestVersion`、第三方插件目录使用的 `dsh.catalog`（分类 `tool`、双语摘要和能力声明），并在根目录的 `screenshots.json` 中声明市场展示截图；`exports` 也暴露了 `./package.json`，供插件管理器读取清单回退信息。
 
 也可以用 `plugin_manager` 的 `install_bundle`，`target` 指向本目录。
 

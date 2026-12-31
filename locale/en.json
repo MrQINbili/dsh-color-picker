@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Color picker",
-    "description": "Reads real pixel colors from screenshots: the eyedropper panel keeps its original layout and interaction while showing an approximate color name beside the selected HEX and in the hover tooltips of dominant-color chips, and the pick_color tool returns exact HEX/RGB/HSL values and a five-column report table with location descriptions anchored to visible structures, such as the book on the roof. Images are read locally.",
+    "description": "Reads exact pixel colors from screenshots: the eyedropper panel above the composer supports drag-and-drop or paste, point sampling, region averages, and a complete color palette for the whole image or a selected region, keeping exact colors and quantizing only when there are very many, with approximate color names beside the selected HEX and in swatch tooltips. The pick_color tool returns exact HEX/RGB/HSL values and a five-column report table with complete location descriptions for the agent. Supports macOS, Windows, and Linux; images are read locally.",
     "detail": "docs/DETAIL.md"
   }
 }

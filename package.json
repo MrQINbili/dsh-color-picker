@@ -1,13 +1,14 @@
 {
   "name": "dsh-color-picker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "description": "截图取色器：输入框上方的取色弹窗，以及一个读真实像素的 pick_color 工具；支持 macOS、Windows 和 Linux。",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
-    "./icon": "./icon.svg"
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
   },
   "files": [
     "index.js",
@@ -16,6 +17,7 @@
     "locale/*.json",
     "docs",
     "cordis.patch.yml",
+    "screenshots.json",
     "README.md",
     "LICENSE",
     "icon.svg",
@@ -24,6 +26,7 @@
     "market"
   ],
   "dsh": {
+    "manifestVersion": 1,
     "bundle": {
       "patch": "./cordis.patch.yml"
     },
@@ -32,6 +35,20 @@
       "immediately": true,
       "inject": [
         "@deepseek-ai/dsh-client-ui-conversation"
+      ]
+    },
+    "catalog": {
+      "category": "tool",
+      "summary": {
+        "en": "Reads exact pixel colors from screenshots via an eyedropper panel and a pick_color agent tool, with HEX/RGB/HSL values, region averages, complete color palettes and location-based reports.",
+        "zh": "在输入框上方弹出取色面板，并可让 Agent 调用 pick_color 工具读取截图的精确 HEX / RGB / HSL、区域平均、完整颜色调色板和带位置描述的颜色报告；图片只在本机读取，支持 macOS、Windows 和 Linux。"
+      },
+      "capabilities": [
+        "tools",
+        "attachments",
+        "systemPrompt",
+        "workingDirectory",
+        "client.slots"
       ]
     }
   },
@@ -53,7 +70,7 @@
   "license": "CC-BY-NC-ND-4.0",
   "scripts": {
     "check": "node scripts/check-client.cjs",
-    "test": "node --test test/pick-color.test.mjs test/attachment-context.test.mjs test/session-audit.test.mjs test/color-name.test.mjs test/client-color-name.test.mjs test/client-behavior.test.mjs test/png.test.mjs test/attachments.test.mjs test/color.test.mjs",
+    "test": "node --test test/pick-color.test.mjs test/attachment-context.test.mjs test/session-audit.test.mjs test/color-name.test.mjs test/client-color-name.test.mjs test/client-behavior.test.mjs test/png.test.mjs test/attachments.test.mjs test/color.test.mjs test/manifest.test.mjs",
     "audit": "node scripts/audit-sessions.mjs",
     "check:all": "npm run check && npm test"
   },
@@ -67,6 +84,6 @@
   },
   "homepage": "https://github.com/MrQINbili/dsh-color-picker#readme",
   "engines": {
-    "dsh": "^0.2.3 || ^0.3.0-rc.2"
+    "dsh": "^0.2.3 || ^0.3.0-rc.2 || ^0.4.0-rc.2"
   }
 }

@@ -48,6 +48,14 @@
 
 维护者可运行 `npm run audit -- --verbose` 只读检查本机已落盘的 DSH v4 会话日志。它比较每个带图轮次首次 `pick_color` 调用是否显式传入该轮附件路径或附件 id，并成功读回同一张图；同时区分读错图、工具报错、省略 `image` 以及未调用工具。脚本不联网、不修改会话、不输出提示词正文或颜色值，可用 `--workspace`、`--session`、`--since` 和 `--json` 限定范围，适合在真实使用后反复执行。
 
+### 4. 兼容性与目录元数据
+
+- `engines.dsh` 声明 `^0.2.3 || ^0.3.0-rc.2 || ^0.4.0-rc.2`，覆盖当前 DSH 0.4.0-rc.2（预发布版本参与匹配，`^0.4.0-rc.2` 也接受同系列的后续预发布）。
+- `dsh.manifestVersion: 1` 标明采用 DSH 0.4 的公共清单格式。
+- `dsh.catalog` 提供给第三方插件目录：`category: "tool"`、中英文摘要（各不超过 200 字符）、能力声明 `capabilities`（说明用到的 DSH 服务：`tools`、`attachments`、`systemPrompt`、`workingDirectory`、`client.slots`）。DSH 宿主本身不读取这一段，未知字段也不影响安装与加载。
+- 根目录 `screenshots.json` 列出 `docs/preview.png`，供插件市场详情页展示；`exports` 同时暴露 `./package.json` 供插件管理器读取 `icon`/`description` 等清单回退信息。
+- 本次改动新增 `test/manifest.test.mjs` 锁定上述字段、目录 schema 约束与截图路径；完整测试共 62 项。
+
 ## 限制
 
 - **支持 PNG 原生解码**（自带解码器，不依赖任何库）；JPEG、WebP、GIF 用宿主自带的 `sharp`（macOS、Windows、Linux 都从桌面版 `app.asar` / `app` 目录探测），macOS 还可用 `sips` 兜底。
